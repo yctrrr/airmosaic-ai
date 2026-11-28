@@ -183,7 +183,7 @@ Use at most four model threads and 24 GiB requested memory; keep at least 1 GiB 
 | `restart.output.component.2026102606` | End state; verify time, 43 tracer IDs, shape, units and finite values independently |
 | `gradient-check.json` | Centered FD versus baseline adjoint, common cell support, nonzero finite norms and local exception counts |
 
-The demonstration's global relative L2 errors were **1.4639%, 2.6269%, 6.2708%** for h=0.1,0.03,0.01. It met the predeclared criterion of two neighboring steps ≤5%. The smallest step failed; 829/830/895 of 3,312 surface cells had |FD|>1 and local relative error >5%. Do not describe every cell, arbitrary control or the complete adjoint as validated. The native aerosol-feedback-adjoint warning remains unresolved.
+The demonstration's global relative L2 errors were **1.4639%, 2.6269%, 6.2708%** for h=0.1,0.03,0.01. It met the predeclared criterion of two neighboring steps ≤5%. The smallest step failed; 829/830/895 of 3,312 surface cells had |FD|>1 and local relative error >5%. Do not describe every cell, arbitrary control or the complete adjoint as validated. This standard profile retains the native aerosol-feedback-adjoint warning. For the optional benchmark with both RDAER feedback paths, see the [factory GEMM guide](factory_gemm.md).
 
 ## 7. Change one factor and repeat its checks
 

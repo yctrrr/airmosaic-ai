@@ -1,47 +1,37 @@
-# Health-template input contract
+# Prepared health inputs
 
 **English** | [中文](data_requirements_ZH.md)
 
-This page describes fields expected by the existing templates. Scientific selection and interpretation belong to the [health method](../../../../../methods/04_integrated_impacts/health_impacts.md); [operations](operations.md) explains configuration and adaptations.
+The new lookup workflow accepts three UTF-8 CSVs, with unique keys, no missing required values and the following exact scientific meanings. Extra columns are ignored; extra mortality rows are reported as unused. Exposure and population must have identical location/year support. Each eligible population stratum must match every selected cause; no year substitution or intersection-only matching is allowed. Only the strata supplied in population are assessed; their completeness against a research population is a task responsibility.
 
-## Concentration
+| Table | Required columns | Unique key |
+|---|---|---|
+| Exposure | `location_id,year,concentration_baseline,concentration_scenario` | location_id, year |
+| Population | `location_id,year,sex,agegroup,population` | location_id, year, sex, agegroup |
+| Mortality | `location_id,year,sex,agegroup,endpoint,mortality_rate` | previous key + endpoint |
 
-Required fields: `X_Lon`, `Y_Lat`, `concentration`. The template expects annual mean PM2.5 in ug/m3 at the selected grid centroids. Describe the averaging/coverage rule, year and source product.
+- `location_id`: nonempty text identifier. The CLI preserves leading zeros. Prepare spatial matching before calculation and record grid/region definitions; there is no automatic coordinate, raster, boundary or area-weighting operation.
+- `year`: positive integer, matching all three inputs. A release year does not replace the mortality/exposure year.
+- Concentrations: finite annual mean PM2.5 in µg/m³, within the selected table domain before reference flooring. No O3, daily peaks, silent rounding, capping or extrapolation.
+- `sex`: `male` or `female`. Both-sex and separate-sex rows cannot be mixed; pooled risk curves are applied to matched separate-sex counts and rates.
+- `agegroup`: five-year lower bounds 0,5,…95; 95 is 95+. An aggregated 80+ row must first be split using documented population/rate inputs, or evaluated in a separately reviewed aggregation method; it must not be relabelled age80, which here means80–84.
+- `population`: finite nonnegative stratum persons, not fractions or density. Convert joint versus within-sex fractions upstream with their correct denominator. Do not multiply fractions by an ambiguous total.
+- `mortality_rate`: finite nonnegative annual cause-specific deaths per100,000 matched persons, observed at baseline exposure; not age-standardized rates or death counts. Do not sum fine-age rates.
 
-Choose spatial aggregation for the exposure represented: an area mean and a population-weighted mean answer different questions. Keep the method explicit when changing resolution. The template's concentration rounding and hard cap at 200 are implementation assumptions requiring review against the selected curve domain.
+## Model support
 
-## Population
+| Model | Required lowercase endpoints | Eligible ages / source mapping |
+|---|---|---|
+| `GEMM-5COD` | `copd,ihd,lc,lri,stroke` | all25+; IHD/stroke use five-year curve columns through75, then source80 for ages80/85/90/95; other causes use ALL |
+| `GEMM-total` | `ncd+lri` | 25+; age-specific columns with the same explicit80+ rule |
+| `MRBRT2019` | `copd,dm,ihd,lc,lri,stroke` | LRI0+; all other causes25+; IHD/stroke use actual columns25…95, other causes ALL |
 
-Required fields: `X_Lon`, `Y_Lat`, `GridID`, `Year`, `urarea`, `Pop`. `Pop` is a population count; `urarea` distinguishes overall/urban/rural categories used by the task. Preserve counts when regridding, verify the census/product basis and avoid summing overlapping overall and subgroup populations.
+`lc` is lung cancer; `dm` must match the source diabetes endpoint (type2 applicability requires provenance review); `ncd+lri` is the broad noncommunicable-disease plus lower-respiratory-infection baseline. Do not combine GEMM-total with its component causes. MRBRT workbook LBW/PTB columns are birth outcomes and are excluded from this mortality engine. Source ALL curves do not override explicit age eligibility.
 
-WorldPop, GPW and LandScan are possible product families, with different support and population concepts. Select a release and definition explicitly rather than treating these sources as interchangeable.
+The model may exclude children or particular child endpoints. Coverage counts each input person once for at least one eligible endpoint, not once per cause. Preserve excluded counts and endpoint-specific support. A child-only location has zero modeled GEMM burden and reported exclusion; the whole task must contain at least one eligible stratum.
 
-## Age-sex fractions
+## Lookup and task records
 
-Required fields: `X_Lon`, `Y_Lat`, `GridID`, `Year`, `sex`, `agegroup`, `AgeStruc`. The template uses male/female labels and age-group lower bounds, ending in an open 80+ band.
+Use [external lookup formats](exposure_response.md) and explicit [configuration](operations.md). Source versions, reference concentration and the GEMM80+ mapping are required task choices. LOW/MEAN/UP must align, be positive/finite and satisfy LOW≤MEAN≤UP. Missing causes, duplicated keys, warnings during parsing and invalid RR stop before outputs. Function/CLI checks cannot verify whether a valid-looking row actually belongs to the declared source population or whether a user's year/units label is truthful.
 
-Declare the denominator. Joint age-sex fractions sum to one across all age-sex groups when multiplied by total population. Within-sex fractions require sex-specific population and adapted multiplication. Inspect the original age-band metadata; if infant and ages 1–4 counts are separate, merge their non-overlapping counts before deriving a 0–4 fraction.
-
-## Baseline mortality
-
-Required fields: `location_name`, `Year`, `metric`, `endpoint`, `sex`, `agegroup`, `MortRate`. `MortRate` represents deaths per 100,000 matched population, with `metric=Rate`. The template's endpoint labels are `copd`, `lc`, `lri`, `ihd`, `stroke`; eligibility follows the selected response model.
-
-Filter the original source year/location and metric before joining. A missing target year requires a documented substitution/interpolation scenario and sensitivity review, not an automatic nearest-year default. The current template rewrites mortality year, so task-copy adaptation must preserve and verify the original source year.
-
-Do not sum age-specific rates to obtain an 80+ rate. Aggregate matched age-specific deaths and population, then divide to obtain the combined rate. Equivalently, use the matched population-weighted rate. If risk functions differ by fine age, calculate age-specific attributable deaths first and sum counts. The current template's rate summation needs adaptation.
-
-## Relative-risk lookup
-
-Required fields: `curve_name`, `endpoint`, `concentration`, `agegroup`, `RR`. Preserve the exact curve version, eligible endpoints/ages, reference exposure and supported concentration range. RR equals one at that curve's reference exposure; zero exposure is not a universal reference.
-
-The template matches rounded concentration strings on a 0.1 grid. Normalize string formatting and review rounding, interpolation and out-of-range behavior in the adapted task. Do not assume a single adult-age row covers all baseline ages, and do not treat a missing join as RR=1 or zero burden.
-
-## Alignment and checks
-
-Concentration, population and age fractions need compatible spatial/temporal support. Mortality and risk tables join on their appropriate location, period, endpoint, sex, age and exposure definitions; they do not require a physical raster resolution themselves.
-
-Check unique join keys, unmatched cells/groups, nonnegative populations, fraction denominators, rate units and curve support. Preserve excluded population and missing inputs in the quality report. Validate a small synthetic hand calculation and the equality of grid/summary totals after adaptation; see [operations](operations.md).
-
-## Source parameter records are not RR lookup tables
-
-The [ER source contract](exposure_response.md) adds an external coefficient/provenance layer. A coefficient per increment is not a `concentration, RR` curve. Require an explicit task reference, age/sex/endpoint mapping, concentration support, and uncertainty branch before generating a task-specific lookup. Current WHO adult natural-cause coefficients do not match the template's five-cause baseline by renaming endpoints. GEMM cell extracts with ambiguous headers/ages must stop normalization. Preserve an exact expected endpoint/age set and reject missing members; the template's intersection is insufficient.
+Keep raw population, GBD releases, exposure and original project results unchanged. The new prepared schema is separate from the historical templates' RDS/fraction/environment-variable interface; those templates remain available for manual task-copy adaptation and disabled as tools. See [operations](operations.md) for results and checks.

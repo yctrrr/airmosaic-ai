@@ -15,6 +15,7 @@ from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
 from runtime.mcp_server import create_server
+from runtime.services.data_catalog import DataCatalogService
 from runtime.services.mcp_gateway import MCPGateway, MCPPolicy
 from runtime.services.tool_process import child_environment, execute
 from runtime.services.tool_execution_paths import ExecutionPaths
@@ -45,7 +46,10 @@ def test_official_client_metadata_and_public_resources(local_roots):
             resources = await client.list_resources()
             assert {r.uri for r in resources.resources} == {r["uri"] for r in gateway.resources()}
             result = await client.call_tool("airmosaic_list_datasets")
-            assert not result.is_error and len(result.structured_content["result"]) == 9
+            assert not result.is_error
+            expected_ids = sorted(record.dataset_id for record in DataCatalogService().list_datasets())
+            returned_ids = sorted(record["dataset_id"] for record in result.structured_content["result"])
+            assert expected_ids and returned_ids == expected_ids
             result = await client.call_tool("synthetic-private-marker", {})
             assert result.is_error and result.structured_content == {"error": "tool_not_exposed"}
             result = await client.call_tool("worldpop_download", {"parameters": {"project": "wpgp"}, "allow_network": True, "project_id": "example_project", "stage": "01_socioeconomic_natural_change"})

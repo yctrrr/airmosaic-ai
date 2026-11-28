@@ -14,6 +14,7 @@ import configure_run as config
 import check_v35l_gradients as gradient
 import prepare_v35l as profile
 import run_v35l as runner
+import run_factory_gemm as factory
 
 
 def fixture(tmp_path, mode='adjoint'):
@@ -30,6 +31,44 @@ def fixture(tmp_path, mode='adjoint'):
         for n in ('species_database.yml','download_data.py','download_data.yml'):(tables/n).write_text('synthetic')
         settings=dict(start_utc='2019-01-01T00:00:00Z',end_utc='2019-01-01T01:00:00Z',data_root=str(data))
     return root,source,settings
+
+
+def test_factory_cases_copy_seed_and_change_only_selected_emissions(tmp_path):
+    root,source,settings=fixture(tmp_path)
+    prepared=root/'prepared'
+    config.configure(root,source,prepared,settings,'adjoint',True)
+    seed=factory.load_seed(root,prepared)
+    old_config=seed['input.gcadj'].read_bytes()
+    objective=root/'objective.dat'
+    objective.write_text('synthetic')
+    schedule = [
+        dict(time_hhmmss='30000', factory='1', pollutant='3', tracer='31',
+             i='60', j='33', l='1', base_mass_kg='10'),
+        dict(time_hhmmss='30000', factory='2', pollutant='3', tracer='31',
+             i='60', j='33', l='2', base_mass_kg='20'),
+    ]
+    for name,iteration,expected in [('baseline','1',10),('f1_BC_10_up','0',11),
+                                    ('f1_BC_10_down','0',9)]:
+        case=root/name
+        factory.setup(case,name,seed,schedule,objective)
+        assert (case/'ITER').read_text() == f'{iteration}\n1\n'
+        adj=(case/'input.gcadj').read_text()
+        assert 'FD_GLOB : F' in adj and '20261026 050000' in adj
+        _,first,second=(case/'factory_emissions.dat').read_text().splitlines()
+        assert float(first.split()[-1]) == expected
+        assert float(second.split()[-1]) == 20
+    assert seed['input.gcadj'].read_bytes() == old_config
+    assert (prepared/'step_0p1/ITER').read_text() == '1\n3\n'
+
+
+def test_factory_feedback_marker_unwraps_native_record(tmp_path):
+    log=tmp_path/'model.log'
+    log.write_text(' FACTORY_GRAD   1 3 54.39\n'
+                   ' AERO_FEEDBACK_VJP   50000 3 4 4\n'
+                   ' 0.0 2.97E+09\n')
+    diagnostic,feedback=factory.read_diagnostics(log)
+    assert diagnostic == ['FACTORY_GRAD   1 3 54.39']
+    assert feedback == [['AERO_FEEDBACK_VJP','50000','3','4','4','0.0','2.97E+09']]
 
 
 @pytest.mark.parametrize('mode',['classic','adjoint'])

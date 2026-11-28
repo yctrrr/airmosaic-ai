@@ -9,6 +9,7 @@
 | 类型 | 含义与选择要求 |
 |---|---|
 | GEMM | Burnett 等（2018），基于室外空气队列证据。NCD+LRI 与五病因模型是不同结局构造，不能加总两者负担。需选择确切年龄参数、是否包含中国队列、参考浓度和不确定性实现。 |
+| MR-BRT / GBD2019 | 用贝叶斯先验、正则化及修剪的元回归估计特定版本风险曲线，是曲线估计框架，不是暴露数据集；使用 MRBRT2019 查表不代表重新拟合。其病因/年龄覆盖和来源版本应独立于 IER 或 GEMM 选择。 |
 | IER | Burnett 等（2014）及后续特定版本整合多种颗粒物来源的风险证据。需明确版本、病因/年龄参数与反事实分布；IER 表不能改名为 GEMM。 |
 | 对数线性 | 已发表浓度增量 ΔC 对应 RR，得到 β = ln(RR_ΔC)/ΔC。声明任务参考 C0 及低于参考的规则后，可用 RR(C; C0) = exp[β × max(C−C0, 0)]。截断是评估假设，不能证明生物学安全阈值；恒定斜率不是完整的非线性 GEMM/IER。 |
 
@@ -48,11 +49,24 @@ D_attributable(C) = sum_g,s,c [B_g,s,c × AF_g,s,c(C)]
 
 响应误差与暴露、死亡率、人口误差分别报告。RR 置信限不是人群风险的原始分位数。非线性模型保留原始抽样/协方差与情景间配对抽样；逐点曲线置信限不自动构成区域总数或情景差的置信区间。只传播对数线性斜率的区间仍条件于其他输入。
 
+## 已实现的查表评估
+
+[直接 R 流程](../../skills/model/04_integrated_impacts/health_impact_analysis/references/operations_ZH.md)可选择本地 GEMM-5COD、GEMM-total 或 MRBRT2019 查找表，不重新拟合流行病学响应模型。两个简化名称的工作簿仍在外部保存。选定任务参考浓度 C0 后使用 R(C)/R(C0)，不要求原始 RR 在该参考处恰好为1。支持的低参考规则对两个情景使用 max(C,C0)，这是声明的评估约定，不能解释为生物安全阈值。仅在实际表格范围内对 RR 线性插值。
+
+接口要求实际五岁年龄性别人群数量及观察到的年度基线死亡率，先算各细年龄/病因死亡数再汇总。GEMM 的 IHD/卒中/NCD+LRI 来源80岁以上曲线显式用于输入80–84、85–89、90–94、95岁及以上组，各组人口和率仍分开。该映射是任务假设，不能证明各年龄风险相同。本地 GEMM 路径评估25岁及以上；MRBRT2019 对 LRI 评估0岁及以上，其他五病因评估25岁及以上，并对 IHD/卒中使用至95岁的实际年龄列。ALL 列不意味着所有年龄适用。出生结局 LBW/PTB 排除。必须核对完整选定覆盖，包括 MRBRT 的糖尿病及 GEMM-total 独立的 NCD+LRI 基线。适用人数和病因不同的总量不能直接解释为曲线差异。
+
+上述两类配对估计量均可显式配置。每条 LOW/MEAN/UP 分支在两个情景中使用同一人群、率和分支。`risk_scaled_avoided` 将情景死亡缩放为 B_情景 = B_基准 × R(C_情景)/R(C_基准)，再用基准归因负担减去情景归因负担，等价于前述避免死亡风险比公式；`fixed_rate_attributable_difference` 的两个负担都使用 B_基准。分支差异仍为敏感性分析，不是联合置信区间，情景差的分支排序也可能改变。
+
+合成回归检查及三模型/两估计量的“真实查表＋虚构健康输入”沙箱计算通过算术、共同支持 RR 和聚合核验。未测试或科学验收真实人群死亡估计。历史模板、原项目计算和结果均保留；run-tool 禁用状态不变。表格来源、队列变体、许可、研究人口完整性和真实输入有效性仍需任务审查。
+
+比较各有观测死亡率的两期负担时，使用[健康负担变化分解](health_burden_decomposition_ZH.md)。
+
 ## 一手来源
 
 - [Burnett 等 2018，GEMM](https://doi.org/10.1073/pnas.1803222115)及其[作者数据仓库](https://github.com/mszyszkowicz/DataGEMM)。
 - [Burnett 等 2014，IER](https://doi.org/10.1289/ehp.1307049)。
+- [IHME GBD2019 空气污染方法](https://www.healthdata.org/sites/default/files/disease_and_injury/gbd_2019/topic_pdf/risk/85.pdf)及 [MRTool 文档](https://mrtool.readthedocs.io/en/latest/)。
 - [WHO HRAPIE 2013](https://iris.who.int/handle/10665/153692)，表 1；[HRAPIE 作者总结表 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4480843/)。
 - [WHO HRAPIE-2 2025](https://www.who.int/publications/i/item/9789289062633)。
 
-GBD Results 基线死亡数据获取不等于取得 ER 曲线，应明确选择经过核实的响应版本。健康模板仍禁止 run-tool 执行；模板或本方法文档均不代表已经完成健康计算验证。
+GBD Results 基线死亡数据获取不等于取得 ER 曲线，应明确选择经过核实的响应版本。历史模板仍禁止 run-tool 执行；直接查表流程按其声明范围使用。接口检查不等于科学验收。

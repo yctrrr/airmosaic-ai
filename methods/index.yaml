@@ -141,6 +141,21 @@ methods:
   - skills/data_acquisition/01_socioeconomic_natural_change/energy-balance/SKILL.md
   supporting_documents:
   - 01_socioeconomic_natural_change/energy_balance_ZH.md
+- method_id: energy_system_models
+  category: model_use
+  title: Energy system model comparison and emission inventory handoff
+  document: 01_socioeconomic_natural_change/energy_system_models.md
+  status: mixed
+  evidence: official_documentation_and_synthetic_pypsa_inventory_run
+  tool_ids: []
+  primary_stage: 01_socioeconomic_natural_change
+  applies_to: [01_socioeconomic_natural_change, 02_emission_inventory]
+  skills:
+  - skills/model/01_socioeconomic_natural_change/pypsa/SKILL.md
+  - skills/model/01_socioeconomic_natural_change/pypsa-china/SKILL.md
+  - skills/model/01_socioeconomic_natural_change/times/SKILL.md
+  supporting_documents:
+  - 01_socioeconomic_natural_change/energy_system_models_ZH.md
 - method_id: enterprise_panel_processing
   category: data_processing
   title: 企业主体、面板与统计约束
@@ -324,6 +339,28 @@ methods:
   - skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md
   supporting_documents:
   - 04_integrated_impacts/health_impacts_ZH.md
+- method_id: health_burden_decomposition
+  category: model_use
+  title: Two-year ambient PM2.5 health burden decomposition
+  document: 04_integrated_impacts/health_burden_decomposition.md
+  status: reviewed_direct_script
+  evidence: published_decomposition_and_synthetic_closure_checks
+  tool_ids: []
+  primary_stage: 04_integrated_impacts
+  applies_to: [04_integrated_impacts]
+  skills: [skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md]
+  supporting_documents: [04_integrated_impacts/health_burden_decomposition_ZH.md]
+- method_id: exposure_inequality
+  category: model_use
+  title: Socioeconomic inequality in total or source-resolved ambient PM2.5 exposure
+  document: 04_integrated_impacts/exposure_inequality.md
+  status: reviewed_direct_script
+  evidence: published_source_exposure_method_and_synthetic_rank_checks
+  tool_ids: []
+  primary_stage: 04_integrated_impacts
+  applies_to: [04_integrated_impacts]
+  skills: [skills/model/04_integrated_impacts/exposure_inequality/SKILL.md]
+  supporting_documents: [04_integrated_impacts/exposure_inequality_ZH.md]
 - method_id: gcam_output_analysis
   category: model_use
   title: GCAM 输出分析
@@ -414,6 +451,36 @@ methods:
   - skills/model/03_atmospheric_transport/geos-chem/SKILL.md
   supporting_documents:
   - 03_atmospheric_transport/geos_chem_ZH.md
+- method_id: gchp_workflow
+  category: model_use
+  title: GCHP global chemistry transport and regional refinement
+  document: 03_atmospheric_transport/gchp.md
+  status: reference
+  evidence: official_gchp_hemco_documentation_and_release_template_review
+  source_projects: []
+  tool_ids: []
+  primary_stage: 03_atmospheric_transport
+  applies_to:
+  - 03_atmospheric_transport
+  skills:
+  - skills/model/03_atmospheric_transport/gchp/SKILL.md
+  supporting_documents:
+  - 03_atmospheric_transport/gchp_ZH.md
+- method_id: ctm_emission_zero_out
+  category: model_use
+  title: Emission zero-out in chemical transport models
+  document: 03_atmospheric_transport/emission_zero_out.md
+  status: reference
+  evidence: published_emission_sensitivity_method_and_official_hemco_documentation
+  source_projects: []
+  tool_ids: []
+  primary_stage: 03_atmospheric_transport
+  applies_to:
+  - 03_atmospheric_transport
+  skills:
+  - skills/model/03_atmospheric_transport/gchp/SKILL.md
+  supporting_documents:
+  - 03_atmospheric_transport/emission_zero_out_ZH.md
 - method_id: era5_acquisition
   version: 1.0.0
   research_question: Obtain meteorological covariates with known physical variables, levels, times and grids.

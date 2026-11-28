@@ -1,0 +1,15 @@
+location_id,year,sex,agegroup,endpoint,mortality_rate
+synthetic_A,2020,male,25,copd,100
+synthetic_A,2020,male,25,ihd,100
+synthetic_A,2020,male,25,lc,100
+synthetic_A,2020,male,25,lri,100
+synthetic_A,2020,male,25,stroke,100
+synthetic_A,2020,male,25,dm,100
+synthetic_A,2020,male,25,ncd+lri,100
+synthetic_A,2020,female,25,copd,100
+synthetic_A,2020,female,25,ihd,100
+synthetic_A,2020,female,25,lc,100
+synthetic_A,2020,female,25,lri,100
+synthetic_A,2020,female,25,stroke,100
+synthetic_A,2020,female,25,dm,100
+synthetic_A,2020,female,25,ncd+lri,100

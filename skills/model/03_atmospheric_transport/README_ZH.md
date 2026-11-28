@@ -11,7 +11,8 @@
 
 ## 本步入口
 
-- [GEOS-Chem](geos-chem/SKILL_ZH.md)
+- [GEOS-Chem](geos-chem/SKILL_ZH.md) 提供 Classic 和 Adjoint 化学分量的操作手册。
+- [GCHP](gchp/SKILL_ZH.md) 提供全球与拉伸网格正向模拟的原生配置指南，目前待项目实测。
 
 ## 使用流程与交接
 

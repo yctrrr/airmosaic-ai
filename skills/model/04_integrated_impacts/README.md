@@ -7,11 +7,13 @@
 <!-- README-I18N:END -->
 
 
-Health, economic, distributional, ecological, agricultural and climate impacts. GBD has a controlled adapter and a verified one-record website download; real run-tool acquisition remains unverified. Health calculations/plots are templates, while full cost/distribution workflows require adaptation.
+Health, economic, distributional, ecological, agricultural and climate impacts. GBD has a controlled adapter and a verified one-record website download; real run-tool acquisition remains unverified. Health calculations have a direct model-selectable GEMM/MRBRT R workflow for prepared inputs; legacy calculation/plotting tool IDs remain disabled. Full cost/distribution workflows require adaptation.
 
 ## Entry points
 
-- [Health-risk methods, response data and templates](health_impact_analysis/SKILL.md): baseline rates and exposure-response functions are separate inputs; calculation and plotting templates remain disabled in run-tool.
+- [Health-risk methods, lookup data and R calculation](health_impact_analysis/SKILL.md): baseline rates and exposure-response functions are separate inputs; direct R evaluation supports GEMM-5COD, GEMM-total and MRBRT2019; legacy templates remain disabled in run-tool.
+- [Two-year health burden decomposition](health_impact_analysis/references/burden_decomposition.md) uses the health lookup interface for four-factor ambient PM₂.₅ accounting.
+- [Exposure inequality](exposure_inequality/SKILL.md) evaluates population-weighted exposure, group gaps, EDI and CI on a matched grid.
 - [GCAM output analysis](gcam/SKILL.md): registered inspection, extraction, aggregation and plotting; compilation and simulation remain unsupported.
 
 ## Workflow and handoff

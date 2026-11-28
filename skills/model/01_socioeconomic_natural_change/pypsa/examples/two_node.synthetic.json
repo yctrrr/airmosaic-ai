@@ -1,0 +1,25 @@
+{
+  "year": 2030,
+  "load_mw": [
+    50,
+    50,
+    50,
+    50
+  ],
+  "wind_availability": [
+    1,
+    0.5,
+    0,
+    1
+  ],
+  "wind_capacity_mw": 60,
+  "gas_plant_output_capacity_mw": 50,
+  "gas_efficiency": 0.5,
+  "gas_cost_per_mwh_thermal": 20,
+  "transmission_capacity_mw": {
+    "base": 20,
+    "expanded": 40
+  },
+  "nox_uncontrolled_kg_per_gj": 0.1,
+  "nox_removal_fraction": 0.5
+}

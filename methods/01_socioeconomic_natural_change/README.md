@@ -14,6 +14,7 @@ Explain the upstream activity, population and natural conditions of a study. Sel
 | Enterprise sources and disclosure | [Read method](enterprise_sources.md) |
 | Enterprise panels | [Read method](enterprise_panels.md) |
 | Energy balances | [Read method](energy_balance.md) |
+| Energy system models and emission-inventory handoff | [Read method](energy_system_models.md) |
 | Economic models and linked physical accounting | [Read methods](economic_model/README.md) |
 | Meteorological reanalysis | [Read method](era5.md) |
 | Atmospheric composition products | [Read method](cams.md) |

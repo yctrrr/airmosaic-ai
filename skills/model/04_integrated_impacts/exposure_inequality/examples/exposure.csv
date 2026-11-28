@@ -1,0 +1,13 @@
+region_id,grid_id,year,source,concentration
+demo,001,2020,sector_a,8
+demo,002,2020,sector_a,4
+demo,003,2020,sector_a,5
+demo,001,2020,sector_b,2
+demo,002,2020,sector_b,2
+demo,003,2020,sector_b,2
+demo,001,2021,sector_a,6
+demo,002,2021,sector_a,3
+demo,003,2021,sector_a,NA
+demo,001,2021,sector_b,1
+demo,002,2021,sector_b,1
+demo,003,2021,sector_b,2

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "project_root": "/path/to/external/project",
+  "lookup_dir": "/path/to/external/project/lookup",
+  "lookup_version": "synthetic-v1",
+  "model": "GEMM-total",
+  "gemm_age_mapping": "80plus_use_80",
+  "years": [
+    2020,
+    2021
+  ],
+  "exposure_csv": "exposure.csv",
+  "population_csv": "population.csv",
+  "mortality_csv": "mortality.csv",
+  "output_dir": "burden-result",
+  "reference_concentration": 0,
+  "pollutant": "PM2.5",
+  "exposure_metric": "annual_mean",
+  "concentration_unit": "ug/m3",
+  "population_unit": "persons",
+  "mortality_rate_unit": "deaths_per_100000_person_year",
+  "age_scheme": "five_year_lower_bounds_0_to_95",
+  "baseline_rate_basis": "observed_at_each_period_exposure",
+  "below_reference": "floor_at_reference",
+  "interpolation": "linear"
+}

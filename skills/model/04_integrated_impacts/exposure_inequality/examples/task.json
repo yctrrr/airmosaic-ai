@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "project_root": "/path/to/external/project",
+  "grid_csv": "grid.csv",
+  "exposure_csv": "exposure.csv",
+  "output_dir": "inequality-result",
+  "years": [
+    2020,
+    2021
+  ],
+  "sources": [
+    "sector_a",
+    "sector_b"
+  ],
+  "denominator_sources": [
+    "sector_a",
+    "sector_b"
+  ],
+  "rank_indicator": "synthetic_gdp_per_capita",
+  "rank_unit": "synthetic_constant_currency_per_person",
+  "rank_mode": "fixed",
+  "rank_order": "low_to_high",
+  "group_basis": "grid_count",
+  "group_count": 2,
+  "group_reference_year": 2020,
+  "pollutant": "PM2.5",
+  "exposure_metric": "annual_mean",
+  "concentration_unit": "ug/m3",
+  "population_unit": "persons"
+}

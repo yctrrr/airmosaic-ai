@@ -12,6 +12,8 @@
 ## 本步入口
 
 - [网格人均 GDP](gridded-gdp/SKILL_ZH.md)：年度特征、配对验证、预测和两级校准的直接脚本。
+- [PyPSA](pypsa/SKILL_ZH.md)提供合成算例和排放清单交接。
+- [PyPSA-China](pypsa-china/SKILL_ZH.md)和 [TIMES](times/SKILL_ZH.md)提供外部数据与模型操作说明。
 - [可计算一般均衡（CGE）](cge/SKILL_ZH.md)
 - [投入产出分析](input-output-analysis/SKILL_ZH.md)
 - [物质流分析](material-flow-analysis/SKILL_ZH.md)

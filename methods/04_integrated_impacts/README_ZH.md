@@ -10,7 +10,9 @@
 
 | 方法 | 说明 |
 |---|---|
-| 健康影响评估与暴露反应选择 | [阅读方法](health_impacts_ZH.md) |
+| 健康影响评估、GEMM/MRBRT 查表及配对估计量 | [阅读方法](health_impacts_ZH.md) |
+| 两期健康负担变化分解 | [阅读方法](health_burden_decomposition_ZH.md) |
+| PM₂.₅ 暴露的社会经济不平等 | [阅读方法](exposure_inequality_ZH.md) |
 | 成本与分配情景 | [阅读方法](cost_scenarios_ZH.md) |
 | 情景输出解释 | [阅读方法](gcam_ZH.md) |
 | 健康估计 | [阅读方法](ihme_gbd_ZH.md) |

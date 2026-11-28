@@ -1,0 +1,184 @@
+--- a/modified/geos_chem_mod.f
++++ b/modified/geos_chem_mod.f
+@@ -1243,6 +1243,8 @@
+          !-------------------------------
+          IF ( ITS_TIME_FOR_EMIS() ) THEN
+ 
++            CALL FACTORY_EMIT(.FALSE.)
++
+             ! Save tracer values prior to chemistry for checkpointing
+             ! (dkh, 08/08/05, adj_group, 6/09/09)
+             IF ( ITS_A_FULLCHEM_SIM() .AND. LADJ ) THEN
+@@ -1345,6 +1347,7 @@
+          ! forward run currently being done.
+          ! (dkh, 08/10/05, adj_group, 6/09/09)
+          !==============================================================
++         CALL FACTORY_OBJECTIVE(.FALSE.)
+          IF ( LADJ ) CALL DO_OUTPUT
+ 
+          !==============================================================
+@@ -3000,3 +3003,142 @@
+       ! End of Module
+       END MODULE GEOS_CHEM_MOD
+ 
++
++      SUBROUTINE FACTORY_EMIT(REVERSE)
++      USE TRACER_MOD, ONLY: STT, N_TRACERS
++      USE ADJ_ARRAYS_MOD, ONLY: STT_ADJ
++      USE TIME_MOD, ONLY: GET_NHMS
++      IMPLICIT NONE
++      LOGICAL, INTENT(IN) :: REVERSE
++      INTEGER, SAVE :: NROW=0, NFACT=0
++      INTEGER, ALLOCATABLE, SAVE :: WHEN(:), FACT(:), POLL(:),
++     &                             TR(:), IX(:), IY(:), IZ(:)
++      REAL*8, ALLOCATABLE, SAVE :: E(:), G(:,:)
++      INTEGER :: K,T,F,P,I,J,L,N
++      LOGICAL, SAVE :: LOADED=.FALSE.
++      IF (.NOT.LOADED) THEN
++         OPEN(UNIT=95,FILE='factory_emissions.dat',STATUS='OLD')
++         READ(95,*) NROW,NFACT
++         IF (NROW.LT.1 .OR. NFACT.LT.1) STOP 81
++         ALLOCATE(WHEN(NROW),FACT(NROW),POLL(NROW),TR(NROW),
++     &            IX(NROW),IY(NROW),IZ(NROW),E(NROW),G(NFACT,4))
++         G=0D0
++         DO K=1,NROW
++            READ(95,*) WHEN(K),FACT(K),POLL(K),TR(K),IX(K),IY(K),
++     &                 IZ(K),E(K)
++            IF (FACT(K).LT.1 .OR. FACT(K).GT.NFACT .OR.
++     &          POLL(K).LT.1 .OR. POLL(K).GT.4 .OR.
++     &          TR(K).LT.1 .OR. TR(K).GT.N_TRACERS .OR.
++     &          IX(K).LT.1 .OR. IX(K).GT.SIZE(STT,1) .OR.
++     &          IY(K).LT.1 .OR. IY(K).GT.SIZE(STT,2) .OR.
++     &          IZ(K).LT.1 .OR. IZ(K).GT.SIZE(STT,3) .OR.
++     &          E(K).LT.0D0) STOP 82
++         ENDDO
++         CLOSE(95)
++         LOADED=.TRUE.
++      ENDIF
++      T=GET_NHMS()
++      DO K=1,NROW
++         IF (WHEN(K).NE.T) CYCLE
++         F=FACT(K)
++         P=POLL(K)
++         I=IX(K)
++         J=IY(K)
++         L=IZ(K)
++         N=TR(K)
++         IF (REVERSE) THEN
++            G(F,P)=G(F,P)+E(K)*STT_ADJ(I,J,L,N)
++            WRITE(6,'(A,8I7,2ES25.16)') 'FACTORY_REVERSE ',
++     &        K,T,F,P,N,I,J,L,E(K),STT_ADJ(I,J,L,N)
++         ELSE
++            STT(I,J,L,N)=STT(I,J,L,N)+E(K)
++            WRITE(6,'(A,8I7,ES25.16)') 'FACTORY_FORWARD ',
++     &        K,T,F,P,N,I,J,L,E(K)
++         ENDIF
++      ENDDO
++      IF (REVERSE .AND. T.EQ.MINVAL(WHEN)) THEN
++         DO F=1,NFACT
++            DO P=1,4
++               WRITE(6,'(A,2I5,ES25.16)') 'FACTORY_GRAD ',
++     &            F,P,G(F,P)
++            ENDDO
++         ENDDO
++      ENDIF
++      END SUBROUTINE FACTORY_EMIT
++
++      SUBROUTINE FACTORY_OBJECTIVE(REVERSE)
++      USE CHECKPT_MOD, ONLY: CHK_STT
++      USE TRACER_MOD, ONLY: STT
++      USE ADJ_ARRAYS_MOD, ONLY: STT_ADJ,COST_FUNC
++      USE DAO_MOD, ONLY: AIRVOL
++      USE TRACERID_MOD, ONLY: IDTBCPI,IDTBCPO,IDTOCPO,IDTOCPI,
++     &                      IDTSO4,IDTNIT,IDTNH4
++      USE TIME_MOD, ONLY: GET_NHMS
++      IMPLICIT NONE
++      LOGICAL, INTENT(IN) :: REVERSE
++      INTEGER :: NREC,NG,RC,NGRP,GR,K,I,J
++      INTEGER :: IDS(7),N
++      REAL*8 :: CREF,C,BACK,CE,MX,DJ,D,RRREF,RISK,SLOPE,VALUE,JV
++      REAL*8 :: W(7),MASS(7),VOL
++      REAL*8, ALLOCATABLE :: NODES(:),RR(:)
++      IF (GET_NHMS().NE.050000) RETURN
++      IDS=(/IDTSO4,IDTNIT,IDTNH4,IDTBCPI,IDTBCPO,IDTOCPI,IDTOCPO/)
++      W=(/1D0,1D0,1D0,1D0,1D0,1.8D0,1.8D0/)
++      IF (MINVAL(IDS).LT.1) STOP 83
++      OPEN(UNIT=96,FILE='objective.dat',STATUS='OLD')
++      READ(96,*) NREC,NG,CREF
++      IF (NG.LT.2 .OR. NREC.LT.1) STOP 84
++      ALLOCATE(NODES(NG),RR(NG))
++      READ(96,*) NODES
++      JV=0D0
++      DO RC=1,NREC
++         READ(96,*) I,J,BACK,NGRP
++         IF (AIRVOL(I,J,1).LE.0D0) STOP 85
++         VOL=AIRVOL(I,J,1)
++         MX=1D9/VOL
++         DO N=1,7
++            IF (REVERSE) THEN
++               MASS(N)=CHK_STT(I,J,1,IDS(N))
++            ELSE
++               MASS(N)=DBLE(REAL(STT(I,J,1,IDS(N)),4))
++            ENDIF
++         ENDDO
++         C=BACK+MX*SUM(W*MASS)
++         IF (C.LT.NODES(1) .OR. C.GT.NODES(NG)) STOP 86
++         CE=MAX(C,CREF)
++         K=1
++         DO WHILE (K.LT.NG-1)
++            IF (CE.LT.NODES(K+1)) EXIT
++            K=K+1
++         ENDDO
++         DJ=0D0
++         VALUE=0D0
++         DO GR=1,NGRP
++            READ(96,*) D,RRREF
++            READ(96,*) RR
++            SLOPE=(RR(K+1)-RR(K))/(NODES(K+1)-NODES(K))
++            RISK=RR(K)+SLOPE*(CE-NODES(K))
++            VALUE=VALUE+D*(1D0-RRREF/RISK)
++            IF (C.GT.CREF) DJ=DJ+D*RRREF*SLOPE/RISK**2
++         ENDDO
++         JV=JV+VALUE
++         IF (REVERSE) THEN
++            DO N=1,7
++               STT_ADJ(I,J,1,IDS(N))=STT_ADJ(I,J,1,IDS(N))
++     &                              +DJ*MX*W(N)
++            ENDDO
++            WRITE(6,'(A,2I5,11ES25.16)') 'HEALTH_REV ',
++     &          I,J,C,VALUE,DJ,VOL,MASS
++         ELSE
++            WRITE(6,'(A,2I5,11ES25.16)') 'HEALTH_FWD ',
++     &          I,J,C,VALUE,DJ,VOL,MASS
++         ENDIF
++      ENDDO
++      CLOSE(96)
++      IF (REVERSE) THEN
++         COST_FUNC=COST_FUNC+JV
++         WRITE(6,'(A,ES25.16)') 'HEALTH_J_REVERSE ',JV
++      ELSE
++         WRITE(6,'(A,ES25.16)') 'HEALTH_J_FORWARD ',JV
++      ENDIF
++      END SUBROUTINE FACTORY_OBJECTIVE
+--- a/adjoint/geos_chem_adj_mod.f
++++ b/adjoint/geos_chem_adj_mod.f
+@@ -808,7 +808,7 @@
+             ! for sensitivity calculations...
+             IF ( LSENS ) THEN
+ 
+-               CALL CALC_ADJ_FORCE_FOR_SENS
++               CALL FACTORY_OBJECTIVE(.TRUE.)
+ 
+             ! ... for cost functions involving observations (real or pseudo)
+             ELSE
+@@ -925,6 +925,10 @@
+             !========================================================
+ 
+             IF ( LEMIS ) CALL DO_EMISSIONS_ADJ
++         ENDIF
++
++         IF ( ITS_TIME_FOR_EMIS() ) THEN
++            CALL FACTORY_EMIT(.TRUE.)
+ 
+          ENDIF
+ 

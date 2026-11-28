@@ -1,0 +1,14 @@
+# Review against the selected PIK release before using as my_config.yaml.
+# Stage the compatible inputs first and inspect the Snakemake dry-run.
+run:
+  name: air_mosaic_2030_example
+  is_remind_coupled: false
+foresight: overnight
+scenario:
+  co2_pathway: [exp175default]
+  topology: current
+  planning_horizons: [2030]
+enable:
+  build_cutout: false
+  retrieve_cutout: false
+  retrieve_raster: false

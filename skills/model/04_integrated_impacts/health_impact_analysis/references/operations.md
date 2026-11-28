@@ -1,60 +1,78 @@
-# Configure and adapt the health templates
+# Run the model-selectable health workflow
 
 **English** | [中文](operations_ZH.md)
 
-## Inspect without execution
+## Prepare a task and run
 
-From the repository root:
+Use R >=4.1 with `data.table`, `readxl`, `jsonlite`, `fs` available to the selected `Rscript --vanilla`. Installation is a separate environment action. No packages or data are downloaded by this workflow.
+
+Create an external project directory with `inputs/`, outside Git and configuration/authentication stores. Copy the explicitly **synthetic** [exposure](../examples/exposure.csv), [population](../examples/population.csv), [mortality](../examples/mortality.csv) examples there for a demonstration; they are not research data. Keep the real lookup workbooks in a separate external directory, using the [simplified names](exposure_response.md). Copy [lookup_task.json](../examples/lookup_task.json) to a non-secret task configuration file and replace both directory placeholders and the source version. Paths are literal; no environment-variable expansion is performed.
+
+From the repository root, with `health-task.json` replaced by the actual configuration path:
 
 ```sh
-python -m runtime.cli describe-tool pm25_hia_calculate_template
-python -m runtime.cli describe-tool pm25_hia_visualize_template
+Rscript --vanilla skills/model/04_integrated_impacts/health_impact_analysis/scripts/run_health_impact.R --config health-task.json
+Rscript --vanilla skills/model/04_integrated_impacts/health_impact_analysis/scripts/run_health_impact.R --config health-task.json --execute
 ```
 
-The calculation template is `templates/calculate_pm25_deaths.R` (data.table). Visualization is `templates/visualize_pm25_deaths.R` (data.table, ggplot2, sf, RColorBrewer). Their paths are relative to this skill. Both run at source time; neither accepts CLI flags or loads a task JSON/YAML.
+The first command checks configuration, dependencies and input presence, without reading their contents or creating outputs. The second validates actual tables and calculates before creating a fresh output directory. Do not reuse an existing output directory. Inputs may be absolute or relative to `project_root`, and must remain inside it; `lookup_dir` is an explicit external directory. Linked paths, Git ancestors and named credential/authentication directories are refused. These checks are not OS isolation or a general credential detector. Each input is bounded to 256 MiB; configuration to 64 KiB. Execution uses one data.table thread.
 
-## Explicit task configuration
+## Configuration fields
 
-Keep input data in external assets, non-secret task settings in CONFIG_DIR, and adapted scripts/results under a fresh external `results/<project_id>/` task directory. No runner path checks or sanitized receipts apply to direct R calls.
+Every field below is required; unknown fields are rejected.
 
-| Variable | Use |
+| Field | Meaning / accepted value |
 |---|---|
-| `PM25_HIA_CONC_DIR` | `pm25_annual_<year>.csv`: X_Lon, Y_Lat, concentration |
-| `PM25_HIA_POP_DIR` | `Population_g0.1_<year>.Rds`, `Age_Structure_Fraction_g0.1_<year>.Rds` |
-| `PM25_HIA_MORT_FILE`, `PM25_HIA_RR_FILE` | Baseline-rate and RR lookup CSVs |
-| `PM25_HIA_OUTPUT_DIR` | Explicit new external output directory |
-| `PM25_HIA_YEARS`, `PM25_HIA_CURVE` | Comma-separated target years; selected curve label |
-| `PM25_HIA_POP_FILE`, `PM25_HIA_SHP_DIR` | Plot population RDS and boundary directory |
-| `PM25_HIA_PLOT_YEAR` | Single map year, independent of calculation years |
+| `schema_version` | `1` |
+| `project_root` | Existing external task directory; owns the three prepared inputs and fresh outputs |
+| `lookup_dir`, `lookup_version` | Existing external lookup directory and explicit source/version identifier; the identifier is recorded, not inferred from a filename |
+| `model` | `GEMM-5COD`, `GEMM-total` or `MRBRT2019` |
+| `exposure_csv`, `population_csv`, `mortality_csv` | Prepared tables under project root; see [schemas](data_requirements.md) |
+| `output_dir` | New directory under project root; no overwriting or overlap with inputs |
+| `reference_concentration` | Task-selected reference in µg/m³ within the lookup domain; **2.4 in the example is a demonstration assumption**, not a universal threshold |
+| `estimand` | `fixed_rate_attributable_difference` or `risk_scaled_avoided`; see [formulas](../../../../../methods/04_integrated_impacts/health_impacts.md) |
+| `below_reference` | `floor_at_reference`: evaluate exposures below reference at the reference |
+| `interpolation` | `linear`: interpolate RR at the requested concentration; no rounding, capping or extrapolation |
+| `age_scheme` | `five_year_lower_bounds_0_to_95`: 0 means 0–4, 25 means 25–29, 95 means 95+ |
+| `gemm_age_mapping` | `80plus_use_80` for either GEMM model; `not_applicable` for MRBRT2019 |
+| `baseline_rate_basis` | `observed_at_baseline_exposure`; standardized or reference-exposure rates are unsupported |
+| `pollutant`, `exposure_metric`, `concentration_unit` | `PM2.5`, `annual_mean`, `ug/m3` |
+| `population_unit`, `mortality_rate_unit` | `persons`, `deaths_per_100000_person_year` |
 
-Use [schemas](data_requirements.md) for remaining fields. Assigning R variables before `source()` is insufficient: the template overwrites configuration with `Sys.getenv()`. Set environment variables or explicitly revise that configuration in the copy.
+Switch models by changing `model`, `gemm_age_mapping` and a fresh `output_dir`, and supplying the complete matching baseline causes. MRBRT2019 adds `dm` and eligible child LRI; GEMM-total needs a matching `ncd+lri` rate rather than the sum of five causes. Extra valid mortality rows are counted as unused in checks; they do not expand the selected model. Different models have different endpoints and age support, so their raw totals are not an isolated comparison of curve shape.
 
-After task-copy adaptation and explicit calculation authorization, a local R driver can supply settings and source the adapted file:
+## R function interface
+
+Sourcing these new files defines functions only. It does not read a workbook, source the historical project's `assign_CR`/`RR_std`, or run its calculations.
 
 ```r
-Sys.setenv(PM25_HIA_CONC_DIR = conc_dir, PM25_HIA_POP_DIR = pop_dir,
-           PM25_HIA_MORT_FILE = mort_file, PM25_HIA_RR_FILE = rr_file,
-           PM25_HIA_OUTPUT_DIR = result_dir, PM25_HIA_YEARS = target_years,
-           PM25_HIA_CURVE = curve_label)
-source(adapted_calculation_file)
+source("skills/model/04_integrated_impacts/health_impact_analysis/scripts/health_risk.R")
+lookup <- read_rr_lookup(lookup_dir, model = "GEMM-5COD", gemm_age_mapping = "80plus_use_80")
+rr <- evaluate_rr(lookup, endpoint = "ihd", agegroup = 25,
+                  concentration = c(10, 20), branch = "MEAN", interpolation = "linear")
+result <- calculate_health_impact(exposure, population, mortality, lookup,
+  reference_concentration = 2.4, estimand = "fixed_rate_attributable_difference",
+  below_reference = "floor_at_reference", interpolation = "linear",
+  age_scheme = "five_year_lower_bounds_0_to_95",
+  baseline_rate_basis = "observed_at_baseline_exposure")
 ```
 
-The named R strings are required caller inputs, not defined defaults. Run the completed personal driver with `Rscript --vanilla <personal-driver.R>`. For plotting set its three additional variables above and source the adapted visualization file. `examples/workflow_pm25_hia.R` is illustrative: placeholder paths and `../../templates/` source paths must be replaced relative to the actual working directory.
+`lookup_dir` and the three data frames are caller-supplied. The function returns `details`, `grid`, `summary`, `coverage`, `checks` without saving; use the CLI for path checks, versioned configuration and receipts. `lookup$data` retains the source column, age, concentration and three RR branches.
 
-## Required adaptation and checks
+## Outputs and verification
 
-The current calculation hardcodes China/Rate filtering, rewrites mortality `Year`, caps concentration at 200, rounds to 0.1 and sums 80+ subgroup rates. These are implementation assumptions to review, not validated scientific defaults. Correct year filtering must use the original source year. Aggregate fine-age rates with corresponding population weights; do not simply add rates. Confirm whether age-sex fractions use a total-population or sex-specific denominator before multiplication by Pop.
+| File | Content |
+|---|---|
+| `stratum_results.csv` | Fine-age/sex/cause baseline deaths, paired RR, attributable deaths and avoided deaths per branch |
+| `location_results.csv` | Location/year/model/branch sums with population coverage |
+| `summary.csv` | Year/model/branch totals and the selected estimand |
+| `population_coverage.csv` | Population included/excluded by location; people counted once across causes |
+| `settings.json` | Scientific choices, units, source label and input basenames; external directory paths omitted |
+| `checks.json` | Matching counts, unused mortality rows, eligibility and uncertainty interpretation |
+| `run-receipt.json` | Input MD5 identities, R/package versions and completion; scientific acceptance remains false |
 
-Validate RR/reference concentration and domain, matched endpoints/ages, unique join keys, missing exposure and excluded population. Check RR=1 gives zero attributable deaths and a small hand-calculated case matches the adapted code. Review rate-to-person conversion (`/100000`), no duplicate endpoints and aggregation without overlapping overall/urban/other populations.
+Check stratum-to-location-to-summary closure, coverage and expected causes independently. An excluded age has zero modeled burden, not evidence of zero true risk. Parser warnings (including discarded CSV footers), missing joins, duplicate keys and out-of-domain exposures stop. CLI failures exit 2 with a generic category and no raw parser excerpts. A later output-writing failure can leave partial files; keep them as failure evidence and retry only into a new directory. No result is promoted to a shared scientific asset automatically.
 
-Expected calculation filenames are `pm25_premature_death_grid_<curve>_<year>.csv` and `pm25_premature_death_summary_<curve>_<year>.csv`. Check Mort is a death count, the actual `MortRate_PM25` scale in the adapted code, and summary totals against grid sums. Review map units, extent, population support and missing cells. Save configuration, source versions and validation outcomes with the task; file presence alone is insufficient.
+## Legacy and separate functions
 
-The template also replaces missing joined attributable rates with zero. Adapt this behavior to preserve and report missing exposure/RR support; missing matches are not evidence of zero burden.
-
-## ER selection and stop conditions
-
-Read [actual ER sources](exposure_response.md) and run its read-only coefficient check before adapting a log-linear task. Store the selected source ID/version, reference and below-reference rule, exact eligibility, expected endpoint set, requested scenario estimand, whether baseline mortality is observed at baseline exposure or standardized/reference mortality, and exposure support in non-secret task configuration. A hash-valid source does not approve these scientific choices. Stop on missing source rows, hash mismatch, ambiguous ages/parameter headers, unknown units or mismatched exposure statistics. No converter to the R lookup schema is currently supplied.
-
-The two `describe-tool` IDs above remain the actual catalog entries, with `execution.enabled=false`; do not call run-tool as a calculation workaround. The new Python helper is invoked directly and has no tool ID. Direct R `source()` calls remain conditional on adapting and reviewing a task copy. The template computes fixed-rate attributable burden only; risk-scaled avoided mortality requires a separately reviewed task implementation, not subtraction labelled as the same estimand.
-
-Inspect the separate ER dataset reference with `python -m runtime.cli describe-dataset pm25_exposure_response`. This is detail metadata, not an automatic downloader or a claim that the acquisition-only `list-datasets` command supplies these curves.
+`pm25_hia_calculate_template` and `pm25_hia_visualize_template` remain disabled in run-tool. Their original files and environment-variable interfaces are preserved; sourcing an old template executes its body and still requires task-copy adaptation. The new workflow is invoked directly, not through these IDs. It does not acquire GBD data, match raw spatial grids, convert demographic fractions, fit MR-BRT, calculate IER/log-linear curves or produce maps. The separate [log-linear checker](exposure_response.md) remains read-only.

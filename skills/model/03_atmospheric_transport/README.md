@@ -11,7 +11,8 @@ Model methods from emission interfaces to concentrations. GEOS-Chem maintains tw
 
 ## Entry points
 
-- [GEOS-Chem](geos-chem/SKILL.md)
+- [GEOS-Chem](geos-chem/SKILL.md) covers Classic and the chemistry component of Adjoint.
+- [GCHP](gchp/SKILL.md) covers global and stretched-grid forward runs. The native setup guide is a reference awaiting a project run.
 
 ## Workflow and handoff
 

@@ -11,6 +11,8 @@ Connect an atmospheric modeling question with appropriate inputs, concentration 
 | Method | Explanation |
 |---|---|
 | Atmospheric simulation design | [Read method](geos_chem.md) |
+| GCHP global chemistry and regional refinement | [Read method](gchp.md) |
+| Emission zero-out and concentration response | [Read method](emission_zero_out.md) |
 | Station observations | [Read method](pm25_stations.md) |
 | Observation sources | [Read method](pm25_stations_sources.md) |
 | Observation preparation | [Read method](pm25_stations_preparation.md) |

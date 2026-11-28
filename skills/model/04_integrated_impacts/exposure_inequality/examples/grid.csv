@@ -1,0 +1,7 @@
+region_id,grid_id,year,population,rank_value
+demo,001,2020,1,10
+demo,002,2020,3,20
+demo,003,2020,2,30
+demo,001,2021,2,10
+demo,002,2021,2,20
+demo,003,2021,2,30

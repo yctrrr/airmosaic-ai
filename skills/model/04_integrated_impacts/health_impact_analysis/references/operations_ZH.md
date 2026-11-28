@@ -1,60 +1,78 @@
-# 配置与适配健康模板
+# 运行可选择模型的健康计算流程
 
 [English](operations.md) | **中文**
 
-## 不执行的接口检查
+## 准备任务并运行
 
-在仓库根目录：
+使用 R >=4.1，确保所选 `Rscript --vanilla` 可加载 `data.table`、`readxl`、`jsonlite`、`fs`。安装依赖属于独立环境操作；流程不下载软件或数据。
+
+在 Git 及配置/认证存储之外建立外部项目目录，创建 `inputs/`。演示时复制明确标为**虚构数据**的[浓度](../examples/exposure.csv)、[人口](../examples/population.csv)、[死亡率](../examples/mortality.csv)，它们不能作为科研数据。真实查找工作簿放在另一外部目录，使用[简化文件名](exposure_response_ZH.md)。复制 [lookup_task.json](../examples/lookup_task.json) 为非秘密任务配置，替换两个目录占位符及来源版本。路径按字面解析，不展开环境变量。
+
+在仓库根目录执行，把 `health-task.json` 换为实际配置路径：
 
 ```sh
-python -m runtime.cli describe-tool pm25_hia_calculate_template
-python -m runtime.cli describe-tool pm25_hia_visualize_template
+Rscript --vanilla skills/model/04_integrated_impacts/health_impact_analysis/scripts/run_health_impact.R --config health-task.json
+Rscript --vanilla skills/model/04_integrated_impacts/health_impact_analysis/scripts/run_health_impact.R --config health-task.json --execute
 ```
 
-计算模板为技能目录下 `templates/calculate_pm25_deaths.R`，依赖 data.table；绘图为 `templates/visualize_pm25_deaths.R`，依赖 data.table、ggplot2、sf、RColorBrewer。两者 source 时直接执行，没有 CLI 参数或任务 JSON/YAML 加载器。
+第一条检查配置、依赖和输入存在性，不读内容、不创建输出。第二条验证实际表格并完成计算后，才建立新输出目录。不得复用已有输出目录。三张输入可用绝对路径或相对于 `project_root` 的路径，但必须位于该根内；`lookup_dir` 显式指向外部查表目录。拒绝链接路径、Git 祖先和指定的认证/凭据目录；这些检查不构成操作系统隔离或通用凭据识别器。每个输入限256 MiB，配置限64 KiB，执行使用一个 data.table 线程。
 
-## 显式任务配置
+## 配置字段
 
-输入放在外部 assets，非秘密任务设置放 CONFIG_DIR，适配脚本及结果放新的外部 `results/<project_id>/` 任务目录。直接 R 调用不具备 runner 路径检查或脱敏回执。
+下列字段全部必填；未知字段会被拒绝。
 
-| 变量 | 用途 |
+| 字段 | 含义 / 接受值 |
 |---|---|
-| `PM25_HIA_CONC_DIR` | `pm25_annual_<year>.csv`：X_Lon、Y_Lat、concentration |
-| `PM25_HIA_POP_DIR` | `Population_g0.1_<year>.Rds`、`Age_Structure_Fraction_g0.1_<year>.Rds` |
-| `PM25_HIA_MORT_FILE`、`PM25_HIA_RR_FILE` | 基线死亡率、RR 查询 CSV |
-| `PM25_HIA_OUTPUT_DIR` | 显式指定新的外部输出目录 |
-| `PM25_HIA_YEARS`、`PM25_HIA_CURVE` | 逗号分隔目标年、曲线名称 |
-| `PM25_HIA_POP_FILE`、`PM25_HIA_SHP_DIR` | 绘图人口 RDS、边界目录 |
-| `PM25_HIA_PLOT_YEAR` | 单一绘图年，与计算年份分别设置 |
+| `schema_version` | `1` |
+| `project_root` | 已存在的外部任务目录，包含三张准备好的输入和本次新输出 |
+| `lookup_dir`, `lookup_version` | 已存在的外部查表目录，以及明确的来源/版本编号；编号仅记录，不由文件名猜测 |
+| `model` | `GEMM-5COD`、`GEMM-total` 或 `MRBRT2019` |
+| `exposure_csv`, `population_csv`, `mortality_csv` | 根目录下的准备表，见[输入契约](data_requirements_ZH.md) |
+| `output_dir` | 根目录下的新目录，不覆盖已有结果、不与输入重叠 |
+| `reference_concentration` | 任务选定的参考浓度，单位µg/m³，必须在表格范围内；**示例2.4仅为演示假设**，不是通用阈值 |
+| `estimand` | `fixed_rate_attributable_difference` 或 `risk_scaled_avoided`，见[公式](../../../../../methods/04_integrated_impacts/health_impacts_ZH.md) |
+| `below_reference` | `floor_at_reference`，低于参考值时在参考浓度处计算 |
+| `interpolation` | `linear`，在目标浓度线性插值 RR，不四舍五入、不截断、不外推 |
+| `age_scheme` | `five_year_lower_bounds_0_to_95`，0代表0–4岁，25代表25–29岁，95代表95岁及以上 |
+| `gemm_age_mapping` | GEMM 两模型用 `80plus_use_80`；MRBRT2019 用 `not_applicable` |
+| `baseline_rate_basis` | `observed_at_baseline_exposure`，不支持标化率或参考暴露下的死亡率 |
+| `pollutant`, `exposure_metric`, `concentration_unit` | `PM2.5`、`annual_mean`、`ug/m3` |
+| `population_unit`, `mortality_rate_unit` | `persons`、`deaths_per_100000_person_year` |
 
-其余字段见[输入要求](data_requirements_ZH.md)。在 `source()` 前仅设置同名 R 变量不足以配置：模板会用 `Sys.getenv()` 覆盖。需设置环境变量或明确修改副本配置。
+切换时修改 `model`、`gemm_age_mapping` 和新 `output_dir`，同时提供完整对应病因基线。MRBRT2019 增加 `dm` 和适用儿童 LRI；GEMM-total 要匹配 `ncd+lri` 死亡率，不能用五病因率相加代替。格式有效的多余死亡率行记录为未使用，不会扩大所选模型。模型病因与年龄覆盖不同，直接比较其总量不能单独归因于曲线形状。
 
-适配完成且计算已授权后，个人 R 驱动可传入设置并 source 副本：
+## R 函数接口
+
+source 这两个新文件只定义函数，不读工作簿、不调用历史项目的 `assign_CR`/`RR_std` 或其计算。
 
 ```r
-Sys.setenv(PM25_HIA_CONC_DIR = conc_dir, PM25_HIA_POP_DIR = pop_dir,
-           PM25_HIA_MORT_FILE = mort_file, PM25_HIA_RR_FILE = rr_file,
-           PM25_HIA_OUTPUT_DIR = result_dir, PM25_HIA_YEARS = target_years,
-           PM25_HIA_CURVE = curve_label)
-source(adapted_calculation_file)
+source("skills/model/04_integrated_impacts/health_impact_analysis/scripts/health_risk.R")
+lookup <- read_rr_lookup(lookup_dir, model = "GEMM-5COD", gemm_age_mapping = "80plus_use_80")
+rr <- evaluate_rr(lookup, endpoint = "ihd", agegroup = 25,
+                  concentration = c(10, 20), branch = "MEAN", interpolation = "linear")
+result <- calculate_health_impact(exposure, population, mortality, lookup,
+  reference_concentration = 2.4, estimand = "fixed_rate_attributable_difference",
+  below_reference = "floor_at_reference", interpolation = "linear",
+  age_scheme = "five_year_lower_bounds_0_to_95",
+  baseline_rate_basis = "observed_at_baseline_exposure")
 ```
 
-这些 R 字符串由调用者定义，不是已有默认值。完成后以 `Rscript --vanilla <personal-driver.R>` 执行。绘图另设上表三个附加变量并 source 适配绘图文件。`examples/workflow_pm25_hia.R` 仅作示意，路径占位符和 `../../templates/` 路径需按实际工作目录替换。
+`lookup_dir` 和三个数据框由调用者提供。函数返回 `details`、`grid`、`summary`、`coverage`、`checks`，不自行保存；需要路径检查、版本配置与回执时使用 CLI。`lookup$data` 保留来源列、年龄、浓度和三条 RR 分支。
 
-## 必须适配与检查的假设
+## 输出和核验
 
-当前计算写死 China/Rate 筛选、重写死亡率 `Year`、浓度封顶 200、0.1 舍入、80+ 子组率相加。这些是待审查的实现假设，不能当已验证科学默认。年份筛选必须保留并使用原始年份。细年龄率应按对应人口加权，不能直接相加。明确年龄/性别比例以总人口还是性别人口为分母，再与 Pop 相乘。
+| 文件 | 内容 |
+|---|---|
+| `stratum_results.csv` | 细年龄/性别/病因的基线死亡、配对 RR、归因死亡及避免死亡，分曲线分支 |
+| `location_results.csv` | 地点/年份/模型/分支汇总及人口覆盖 |
+| `summary.csv` | 年份/模型/分支总量及所选估计量 |
+| `population_coverage.csv` | 各地点纳入/排除人口，跨病因不重复计算人数 |
+| `settings.json` | 科学选择、单位、来源标签和输入基础文件名，省略外部目录路径 |
+| `checks.json` | 匹配数量、未用死亡率行、适用范围和不确定性说明 |
+| `run-receipt.json` | 输入 MD5 身份、R/包版本和完成状态；科学验收仍为 false |
 
-核对 RR 参考浓度和范围、病因/年龄匹配、唯一连接键、缺失暴露和排除人口。验证 RR=1 时归因死亡为零，手算小例与适配代码一致。检查 `/100000` 率换算、病因不重复、overall/urban/other 不重叠相加。
+独立核对分层—地点—总量闭合、覆盖和完整病因。未适用年龄的模型负担为零，不代表实际风险为零。解析警告（包括丢弃 CSV 尾行）、缺失匹配、重复键和越界浓度均停止。CLI 失败退出码2，输出通用类别而不回显解析片段。若后续写出失败，可能留下部分文件，应保留失败证据并另选新目录重试。结果不会自动晋升为共享科学资产。
 
-计算预期文件为 `pm25_premature_death_grid_<curve>_<year>.csv`、`pm25_premature_death_summary_<curve>_<year>.csv`。核对 Mort 为人数、适配代码中 `MortRate_PM25` 的实际尺度及汇总与格点和。地图需检查单位、范围、人口支持和缺测。保存配置、来源版本和验证结论；文件存在不足以证明计算有效。
+## 历史及独立功能
 
-模板还会将连接后缺失归因率替换为零。需适配为保留并报告暴露/RR 支持缺失；匹配失败不是零负担的证据。
-
-## ER 选择与停止条件
-
-适配对数线性任务前阅读[实际 ER 来源](exposure_response_ZH.md)，运行其只读系数检查。非秘密任务配置记录源 ID/版本、参考及低于参考规则、确切适用人群、完整病因集、情景估计对象、基线率是基准暴露下观察率还是标准化/参考率，以及暴露支持。源哈希有效不等于科学选择获批。源行缺失、哈希不符、年龄/参数标题歧义、单位未知或暴露统计量错配即停止。目前没有向 R 查询表格式的转换器。
-
-上述两个 `describe-tool` ID 仍为真实目录项，`execution.enabled=false`；不能改用 run-tool 绕过。新增 Python 辅助程序直接调用，没有工具 ID。R 的 `source()` 仍以任务副本适配与审查为前提。模板只计算固定率归因负担；按风险缩放的避免死亡需单独审查任务实现，不能把直接相减标成相同估计对象。
-
-用 `python -m runtime.cli describe-dataset pm25_exposure_response` 查看独立 ER 数据参考；这是详情元数据，不是自动下载器，也不表示采集专用的 `list-datasets` 已提供曲线。
+`pm25_hia_calculate_template`、`pm25_hia_visualize_template` 在 run-tool 中继续禁用，原文件和环境变量接口保留。source 老模板会执行正文，仍须复制到任务中适配。新流程直接调用，不通过这两个 ID。它不获取 GBD、不匹配原始网格、不转换人口比例、不重新拟合 MR-BRT、不计算 IER/对数线性曲线，也不绘图。独立[对数线性检查](exposure_response_ZH.md)仍为只读。

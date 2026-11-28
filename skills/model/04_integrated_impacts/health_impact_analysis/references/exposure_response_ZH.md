@@ -4,6 +4,27 @@
 
 本页用于版本选择与外部来源收据核查。科学解释见[方法](../../../../../methods/04_integrated_impacts/health_impacts_ZH.md)。共享版本相对 `AIRMOSAIC_ASSETS_DIR` 存放：`data/04_integrated_impacts/ExposureResponse/<version>/`。ER 原始资料与 GBD 基线死亡率分开，取得其中一项不代表取得另一项。读取技能不能自动触发下载。
 
+
+## 本地查找表与 R 接口
+
+新增直接 R 流程可读取下列历史本地查找表。这与后文作者参数单元格提取属于不同资料：参数提取中的未解表头不妨碍读取已制成的 RR 表；与历史整理表一致也不能补全独立来源链。
+
+| 简化文件名 | 实际内容 | 流程用途 |
+|---|---|---|
+| `GEMM_lookup.xlsx` | LOW/MEAN/UP，2001个浓度点，0–200、步长0.1µg/m³；含浓度共43列；五病因及 NCD+LRI，分年龄/ALL备选 | GEMM-5COD 或 GEMM-total 的直接输入 |
+| `MRBRT2019_lookup.xlsx` | LOW/MEAN/UP，3301个浓度点，0–300步长0.1，301–600步长1；含浓度共37列；六类死亡病因及 LBW/PTB | MRBRT2019 死亡计算输入，不使用 LBW/PTB |
+| `RR_curves.csv` | 702,260行历史中心 RR，含 GEMM-5COD、GEMM-total、MRBRT、Zhang2021 标签 | 独立比较参考，新计算器不读取 |
+| `GEMM_5COD_bounds.csv` | 200,100行历史 GEMM 五病因 RR 及上下界 | 独立 LOW/MEAN/UP 比较，不作为第二套输入 |
+| `GEMM_parameters.xlsx`、`IER_parameters.xlsx` | 部分参数子集 | 本实现不使用它们重建曲线 |
+
+文件保留在外部版本化查表目录，本地按 ER 根目录下的 `local_tables/` 整理，并保留 `provenance.json`。原文件名、路径和复制哈希保存在本地回执，不写入共享 skill。工作簿和真实健康数据均不加入 Git。
+
+`read_rr_lookup()` 替代历史 `assign_CR`/`RR_std` 读入中的项目路径假设，读三张工作表，规范病因/年龄列并保留来源列映射；不沿用未支持年龄填 RR=1 的行为。见[适用年龄](data_requirements_ZH.md)及[R 调用和配置](operations_ZH.md)。MR-BRT 是风险曲线的估计方法；这里计算现成查找表，不重新拟合模型，也不融合暴露数据。
+
+有界接入检查将共同支持的中心值与历史 CSV 比较：GEMM-5COD150,075行（最大 RR 绝对差4.98×10⁻¹⁴）、GEMM-total30,015行（5.33×10⁻¹⁵）、MRBRT313,595行（4.45×10⁻¹⁶）；GEMM 上下界差不超过1.78×10⁻¹⁵。三模型×两估计量已使用虚构浓度、人口和率完成计算，并独立核对算术与闭合。这是接口验证，不是真实人群研究、曲线来源认证或科学验收。
+
+LOW/MEAN/UP 是配对的逐点曲线敏感性情景，不是不确定性抽样，也不是地区汇总置信限。本地工作簿的完整来源、原队列变体和再分发权利仍需核实；文件标签不能证明官方 GBD 来源。[IHME GBD2019 空气污染方法](https://www.healthdata.org/sites/default/files/disease_and_injury/gbd_2019/topic_pdf/risk/85.pdf) 说明 MR-BRT 曲线估计，但不认证这些本地副本。
+
 ## 已取得的来源记录（2026-10-29）
 
 | 外部版本 | 实际内容与来源 | 可用状态 |

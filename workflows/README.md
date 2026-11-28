@@ -12,6 +12,8 @@ The [model reproduction combination](model_reproduction/README.md) adds source a
 
 Generic demonstrations use adapter-supported ignored results, while scientific experiment outputs belong to the corresponding project. Current runners retain their existing external compatibility locations; direct project-directory output support is not implemented. Human review precedes any inclusion in `assets/`. Preserve historical outputs. See the [project guide](../projects/README.md) and [result and review contract](../harness/assets.md).
 
+The [v35l factory GEMM workflow](v35l_factory_gemm/README.md) combines an opt-in GEOS-Chem feedback adjoint, synthetic factory schedules and the health-impact skill's GEMM lookup. It validates 12 gradients from one reverse integration with independent forward perturbations in a three-hour chemistry benchmark.
+
 
 ## Synthetic workflow checks
 

@@ -1,19 +1,36 @@
 ---
 name: health-impact-analysis
-description: Adapt and review PM2.5 mortality calculation and map templates against aligned exposure, population, baseline rates and RR curves. No executable health adapter.
+description: Calculate age-specific PM2.5 attributable deaths, paired scenarios, and four-factor changes in burden between years using GEMM or MRBRT2019 lookups in R.
+compatibility: "R >=4.1; data.table, readxl, jsonlite, fs; explicit external lookup and project directories"
+metadata:
+  version: "1.1.0"
 ---
 
-# Prepare PM2.5 health-impact analysis
+# Calculate PM2.5 health impacts
+
+<!-- README-I18N:START -->
 
 **English** | [中文](SKILL_ZH.md)
 
-`pm25_hia_calculate_template` and `pm25_hia_visualize_template` are catalogued R templates, disabled in `run-tool`. They need task-copy adaptation and scientific review before execution; no one-command health service exists.
+<!-- README-I18N:END -->
 
-1. Define endpoints, age/sex populations, exposure period, baseline year and risk-function version using the [health method](../../../../methods/04_integrated_impacts/health_impacts.md).
-2. Use [input schemas](references/data_requirements.md) and [template operations](references/operations.md) to map authorized prepared inputs, explicit environment settings and new external project outputs.
-3. Adapt reader functions, population denominators, mortality-year selection, age harmonization and RR lookup behavior in a task copy. Sourcing a template executes its body; do not source it for discovery.
-4. Before real computation, validate simple cases and complete joins. Check units, common population support and scenario pairing; then review grid totals, summaries and maps independently.
+Use the direct R workflow for prepared annual PM2.5, age-sex population counts and cause-specific annual baseline mortality rates. Read the [health method](../../../../methods/04_integrated_impacts/health_impacts.md), [input contract](references/data_requirements.md) and [operations](references/operations.md) before execution.
 
-[Operations](references/operations.md) provides actual template locations and conditional R invocation. The existing workflow example contains relative source paths that require adaptation. Template presence or successful exit does not validate epidemiology or authorize data acquisition. Historical references retain their existing language.
+For changes between years with their own population and mortality rates, use the [four-factor burden decomposition procedure](references/burden_decomposition.md) and its separate R entry. Use the workflow below for baseline and paired concentration scenarios.
 
-Choose and integrity-check an external ER version using [source records and the coefficient contract](references/exposure_response.md). Actual GEMM source cells and historical/current WHO log-linear coefficients are available separately; they are not interchangeable or directly accepted by the old RR lookup template. This PM2.5 skill cannot consume AQ-Bench O3 predictions.
+| Select `model` | External lookup | Endpoints |
+|---|---|---|
+| `GEMM-5COD` | `GEMM_lookup.xlsx` | COPD, IHD, lung cancer, LRI, stroke; ages 25+ |
+| `GEMM-total` | `GEMM_lookup.xlsx` | NCD+LRI; ages 25+; alternative to five-cause totals |
+| `MRBRT2019` | `MRBRT2019_lookup.xlsx` | Six mortality causes including diabetes; LRI also supports children |
+
+1. Keep lookups outside Git with [source/version records](references/exposure_response.md). Simplified filenames omit personal and processing-date labels. The table label alone does not verify its original release or licence.
+2. Prepare the three matched CSVs. Declare the reference, age mapping, units, source version and scenario estimand in a copy of [lookup_task.json](examples/lookup_task.json).
+3. Run the plan command in [operations](references/operations.md), then execute within the authorized scope into a fresh external output directory. Plan checks configuration and file presence, not table contents.
+4. Inspect coverage, unused mortality rows, branch sensitivities, stratum/location closure and input receipts. Preserve original project scripts and results. Human scientific review remains required.
+
+[health_risk.R](scripts/health_risk.R) defines source-safe `read_rr_lookup()`, `evaluate_rr()` and `calculate_health_impact()` functions. The reader implements the local `assign_CR`/`RR_std` lookup logic without sourcing a separate project or its data-loading body. It expands eligible ages explicitly and never fills unsupported RR with one. [run_health_impact.R](scripts/run_health_impact.R) supplies a plan-first, offline CLI and sanitized receipts; it is a direct script, with no registered run-tool/MCP adapter or OS isolation. It rejects parser warnings and incomplete joins, does not extrapolate or cap exposure, and keeps fine-age deaths separate before aggregation.
+
+The synthetic regression suite and six sandbox runs using real lookups with synthetic health inputs validate integration and arithmetic. They do not validate real-world health estimates. LOW/MEAN/UP are paired curve sensitivity cases, not confidence intervals for summed or avoided deaths. GEMM 80+ mapping is an explicit task assumption. Full source provenance and redistribution rights of the local legacy tables remain unverified.
+
+The original `pm25_hia_calculate_template` and `pm25_hia_visualize_template` IDs remain disabled legacy templates. Existing project calculations are unchanged. Plotting, raw raster matching, population-fraction conversion and GBD acquisition are separate preparation steps. The [log-linear coefficient check](scripts/validate_loglinear_er.py) remains separate; this lookup CLI does not calculate IER or log-linear models and cannot accept O3 predictions.

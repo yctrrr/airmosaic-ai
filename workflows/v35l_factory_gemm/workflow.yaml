@@ -1,0 +1,19 @@
+schema_version: 1
+workflow_id: v35l_factory_gemm
+version: 1.0.0
+implementation: documented_data_skill_combination_with_direct_scripts
+direct_yaml_execution: false
+model_profile: factory-gemm
+method: methods/03_atmospheric_transport/geos_chem.md
+skills:
+- skills/model/03_atmospheric_transport/geos-chem/SKILL.md
+- skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md
+stages:
+- prepare_and_compile_optional_v35l_profile
+- prepare_native_seed_and_gemm_objective
+- run_one_baseline_adjoint_and_sixteen_paired_forward_cases
+- verify_centered_differences_from_independent_r_objectives
+outputs: fresh_external_experiment_directory
+registered_runner_or_mcp_adapter: false
+verified_scope: three_hour_synthetic_chemistry_component
+scientific_approval: false

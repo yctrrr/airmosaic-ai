@@ -9,6 +9,7 @@ Estimate long-term attributable mortality only after selecting a compatible expo
 | Family | Meaning and selection requirement |
 |---|---|
 | GEMM | Burnett et al. (2018), outdoor-air cohort evidence. NCD+LRI and five cause-specific models are alternative endpoint constructions; never add their burdens together. Select the exact age parameters, inclusion/exclusion of the Chinese cohort, reference exposure and uncertainty implementation. |
+| MR-BRT / GBD2019 | Meta-regression with Bayesian priors, regularization and trimming estimates version-specific risk curves. It is a curve-estimation framework, not an exposure dataset; evaluating an existing MRBRT2019 lookup does not refit it. Select the exact cause/age support and source release separately from IER or GEMM. |
 | IER | Burnett et al. (2014) and subsequent version-specific updates integrate risk evidence from multiple particle sources. Select the exact release, cause/age parameters and counterfactual distribution. An IER table cannot be relabelled GEMM. |
 | Log-linear | A published RR for concentration increment ΔC implies β = ln(RR_ΔC)/ΔC. With a task-defined reference C0 and declared below-reference rule, RR(C; C0) = exp[β × max(C−C0, 0)]. The floor is an assessment assumption, not proof of a biological threshold. A constant slope is not a complete nonlinear GEMM/IER model. |
 
@@ -48,11 +49,24 @@ Validate RR=1 gives zero burden; identical scenarios give zero difference; hand 
 
 Report response uncertainty separately from exposure, mortality and population uncertainty. RR confidence limits are not raw population-risk quantiles. For nonlinear models, preserve source draws/covariance and paired draws across scenarios; separate curve pointwise limits do not automatically produce a confidence interval for a regional sum or scenario difference. A slope-only log-linear interval remains conditional on all other inputs.
 
+## Implemented lookup assessment
+
+The [direct R workflow](../../skills/model/04_integrated_impacts/health_impact_analysis/references/operations.md) evaluates local GEMM-5COD, GEMM-total or MRBRT2019 lookup tables; it does not fit epidemiological response models. The two simplified workbooks remain external. Match a task-selected reference concentration C0 and evaluate R(C)/R(C0); raw RR need not equal one at that reference. The supported below-reference rule evaluates both scenarios at max(C,C0), a declared assessment convention rather than a biological safety claim. Linear RR interpolation is limited to the actual table domain.
+
+The interface requires actual five-year age-sex population counts and observed baseline annual mortality rates. It calculates fine-age/cause counts before summing. GEMM IHD/stroke/NCD+LRI source curves at80+ are explicitly reused for input ages80–84,85–89,90–94,95+; the populations and rates of these groups remain separate. This is a declared mapping assumption, not evidence that their risks are identical. The local GEMM route assesses25+; MRBRT2019 assesses LRI at0+ and the remaining five causes at25+, using actual IHD/stroke age columns through95. ALL source columns are not permission to use every age. Birth outcomes LBW/PTB are excluded. Check the complete selected support, including diabetes for MRBRT and a separate NCD+LRI baseline for GEMM-total. Totals with different eligible people or causes must not be interpreted as pure curve differences.
+
+Both paired estimands above are available as explicit configuration choices. For each LOW/MEAN/UP branch the same people, rates and branch are used in both scenarios. In `risk_scaled_avoided`, the implementation rescales scenario deaths to B_scenario = B_baseline × R(C_scenario)/R(C_baseline), then subtracts its attributable burden from the baseline burden; this equals the avoided-death ratio above. In `fixed_rate_attributable_difference`, both burdens use B_baseline. Curve branch differences remain sensitivity cases, not a joint confidence interval, and may be ordered differently for a scenario contrast.
+
+Synthetic regressions and three-model/two-estimand sandbox calculations using real lookup files passed arithmetic, common-row RR comparison and aggregation checks. No real population/mortality estimate was tested or scientifically accepted. Legacy templates and original project calculations/results are preserved; their disabled run-tool status is unchanged. Lookup origin, cohort variant, licence, study population completeness and real-input validity still require task review.
+
+For changes between two periods with their own observed mortality rates, use the [health burden decomposition](health_burden_decomposition.md).
+
 ## Primary sources
 
 - [Burnett et al. 2018, GEMM](https://doi.org/10.1073/pnas.1803222115) and its [author data repository](https://github.com/mszyszkowicz/DataGEMM).
 - [Burnett et al. 2014, IER](https://doi.org/10.1289/ehp.1307049).
+- [IHME GBD2019 air-pollution methods](https://www.healthdata.org/sites/default/files/disease_and_injury/gbd_2019/topic_pdf/risk/85.pdf) and [MRTool documentation](https://mrtool.readthedocs.io/en/latest/).
 - [WHO HRAPIE 2013](https://iris.who.int/handle/10665/153692), Table 1; [HRAPIE author summary, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4480843/).
 - [WHO HRAPIE-2 2025](https://www.who.int/publications/i/item/9789289062633).
 
-GBD Results baseline mortality acquisition does not supply ER curves. Select a verified response version explicitly. Catalogued health templates remain disabled in run-tool; neither their presence nor this method claims a validated health computation.
+GBD Results baseline mortality acquisition does not supply ER curves. Select a verified response version explicitly. Catalogued legacy templates remain disabled in run-tool; use the direct lookup workflow for its declared support. Integration checks do not establish scientific acceptance.

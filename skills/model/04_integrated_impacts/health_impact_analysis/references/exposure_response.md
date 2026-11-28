@@ -4,6 +4,27 @@
 
 Use this record to select a version and inspect the external source receipt. Scientific interpretation is in the [method](../../../../../methods/04_integrated_impacts/health_impacts.md). Shared version directories are relative to `AIRMOSAIC_ASSETS_DIR`: `data/04_integrated_impacts/ExposureResponse/<version>/`. Raw ER assets are separate from GBD baseline mortality; acquiring one does not acquire the other. Do not auto-download data when reading this skill.
 
+
+## Local lookup tables and R interface
+
+The current direct R workflow additionally reads the local historical lookup workbooks below. This is separate from the author parameter-cell extraction described later: unresolved headers in that extraction do not prevent reading these already-tabulated RR curves, and agreement with legacy tables does not resolve their independent provenance.
+
+| Simplified file | Actual contents | Workflow role |
+|---|---|---|
+| `GEMM_lookup.xlsx` | LOW/MEAN/UP, 2001 concentrations0–200 by0.1µg/m³; 43 columns including concentration; five causes and NCD+LRI, age-specific/ALL alternatives | Direct input for GEMM-5COD or GEMM-total |
+| `MRBRT2019_lookup.xlsx` | LOW/MEAN/UP, 3301 concentrations0–300 by0.1 and301–600 by1; 37 columns including concentration; six mortality causes plus LBW/PTB | Direct input for MRBRT2019 mortality; LBW/PTB excluded |
+| `RR_curves.csv` | 702,260 legacy central-RR rows; includes GEMM-5COD, GEMM-total, MRBRT and Zhang2021 labels | Independent comparison reference, not read by the new calculator |
+| `GEMM_5COD_bounds.csv` | 200,100 legacy GEMM five-cause RR rows with bounds | Independent LOW/MEAN/UP comparison, not a second input |
+| `GEMM_parameters.xlsx`, `IER_parameters.xlsx` | Partial parameter subsets | Not used to reconstruct curves in this implementation |
+
+Keep these files external in a versioned lookup directory (the local organization uses `local_tables/` under the ER root); retain `provenance.json` beside them. Original filenames/locations and copy hashes stay in that local receipt, not the shared skill. No workbook or real health data is included in Git.
+
+`read_rr_lookup()` replaces project-specific path assumptions in the historical `assign_CR`/`RR_std` readers. It reads the three sheets, normalizes endpoint/age columns and retains explicit source-column mappings. It excludes legacy unsupported-age RR=1 filling. See [eligibility](data_requirements.md) and [R calls/configuration](operations.md). MR-BRT is the risk-curve estimation method; this workflow evaluates existing tables and does not refit that model or combine exposure datasets.
+
+Bounded integration checks compared common supported central rows with the legacy CSV: GEMM-5COD150,075 rows (maximum absolute RR difference4.98×10⁻¹⁴), GEMM-total30,015 (5.33×10⁻¹⁵), MRBRT313,595 (4.45×10⁻¹⁶). GEMM bounds also agree within1.78×10⁻¹⁵. Three models × two estimands completed with synthetic exposure/population/rates, with independent arithmetic and closure checks. These are integration checks, not a real population study, curve-source certification or scientific acceptance.
+
+LOW/MEAN/UP are paired pointwise curve sensitivity cases, not uncertainty draws or confidence limits for a regional sum. The local workbooks' full source lineage, original cohort variant and redistribution rights still need independent review. Their file labels do not establish official GBD provenance. [IHME GBD2019 air-pollution methods](https://www.healthdata.org/sites/default/files/disease_and_injury/gbd_2019/topic_pdf/risk/85.pdf) identify MR-BRT curve estimation; they do not certify these local copies.
+
 ## Acquired source records (2026-10-29)
 
 | External version | Actual content and source | Readiness |

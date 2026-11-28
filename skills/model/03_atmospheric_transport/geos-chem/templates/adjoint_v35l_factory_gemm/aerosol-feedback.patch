@@ -1,0 +1,697 @@
+--- a/adjoint/gckpp_adj_Global.f90
++++ b/adjoint/gckpp_adj_Global.f90
+@@ -95,7 +95,7 @@
+   ! Number of reaction rate coeff adjoints + O3 dep
+   INTEGER, PARAMETER  :: NCOEFF_EM = 15
+   INTEGER, PARAMETER  :: NCOEFF_RATE = 0  ! Must Match NRRATE - Max 297 (hml, 04/02/13)
+-  INTEGER, PARAMETER  :: NCOEFF = NCOEFF_EM + NCOEFF_RATE
++  INTEGER, PARAMETER  :: NCOEFF = NREACT  ! Internal sensitivity slots; rate controls unchanged.
+ 
+   ! VAR_R_ADJ - Concentrations of reaction rate adjoint (global)
+   REAL(kind=dp) :: VAR_R_ADJ(NCOEFF)
+@@ -103,6 +103,9 @@
+   ! Reaction numbers for each (define in INIT_KPP)
+   INTEGER             :: JCOEFF(NCOEFF)
+   INTEGER             :: IND(NREACT)
++  LOGICAL :: FULL_RATE_VJP = .FALSE.
++  LOGICAL :: CELL_RATE_VJP = .FALSE.
++!$OMP THREADPRIVATE(CELL_RATE_VJP)
+ 
+   ! INLINED global variable declarations
+ 
+--- a/adjoint/gckpp_adj_Util.f90
++++ b/adjoint/gckpp_adj_Util.f90
+@@ -62,7 +62,7 @@
+       USE GCKPP_ADJ_PARAMETERS
+ 
+       ! Local variables
+-      INTEGER                   :: I
++      INTEGER                   :: I, slot
+ 
+       !=================================================================
+       ! INIT_KPP begins here!
+@@ -74,6 +74,14 @@
+          JCOEFF(I) = I + 228
+       ENDDO
+       JCOEFF(NCOEFF_EM) = 244
++
++      ! Keep the original entries and append every other rate once.
++      slot = NCOEFF_EM
++      DO I=1,NREACT
++         IF (ANY(JCOEFF(1:NCOEFF_EM)==I)) CYCLE
++         slot=slot+1
++         JCOEFF(slot)=I
++      ENDDO
+ 
+       ! Get reaction rates from input.gcadj (tww, 05/08/12)
+       IF ( LADJ_RRATE ) THEN
+--- a/adjoint/gckpp_adj_Integrator.f90
++++ b/adjoint/gckpp_adj_Integrator.f90
+@@ -1180,6 +1180,7 @@
+   USE gckpp_adj_STOICHIOM
+   ! added logical switch (tww, 05/08/12)
+   USE LOGICAL_ADJ_MOD,   ONLY : LADJ_RRATE
++  USE GCKPP_ADJ_GLOBAL, ONLY : CELL_RATE_VJP
+ 
+   IMPLICIT NONE
+ 
+@@ -1295,7 +1296,11 @@
+        ISTATUS(Njac) = ISTATUS(Njac) + 1
+ 
+        ! f_r(Y_istage)
++       IF ( CELL_RATE_VJP .OR. LADJ_RRATE ) THEN
+        CALL dFun_dRcoeff(Ystage(istart:istart+NVAR-1), FIX, NCOEFF, JCOEFF, DFDR)
++       ELSE
++          CALL dFun_dRcoeff(Ystage(istart:istart+NVAR-1), FIX, NCOEFF_EM, JCOEFF, DFDR)
++       ENDIF
+        !??CALL dJac_dRcoeff(Ystage(istart:istart+NVAR-1), FIX, K(istart:istart+NVAR-1),NCOEFF, JCOEFF, DJDR)
+        ! don't need for just emissions (dkh, 03/31/10)
+        !! J_r(y_n) x K_istage
+@@ -1303,12 +1308,12 @@
+        ! added logical switch (tww, 05/08/12)
+ 
+        ! Compute for all rxns
+-       IF ( LADJ_RRATE ) THEN
++       IF ( LADJ_RRATE .OR. CELL_RATE_VJP ) THEN
+           CALL dJac_dRcoeff(Ystage(1:NVAR), FIX, K(istart:istart+NVAR-1),NCOEFF, JCOEFF, DJDR)
+        ELSE
+           ! Default: Only compute for O3 depostion (needed for shipping emissions), which
+           ! will be the last one.
+-          CALL dJac_dRcoeff(Ystage(1:NVAR), FIX, K(istart:istart+NVAR-1),1, JCOEFF(NCOEFF), DJDR_O3dep)
++          CALL dJac_dRcoeff(Ystage(1:NVAR), FIX, K(istart:istart+NVAR-1),1, JCOEFF(NCOEFF_EM), DJDR_O3dep)
+        ENDIF
+ 
+        DO m = 1,NADJ
+@@ -1318,7 +1323,7 @@
+          !----------------------------------------------------------------------
+          ! Sensitivity w.r.t. reaction rate coefficients (dkh)
+          vstart = NCOEFF*(istage-1)
+-         IF ( LADJ_RRATE ) THEN
++         IF ( LADJ_RRATE .OR. CELL_RATE_VJP ) THEN
+             DO icoeff = 1, NCOEFF
+                V_R(vstart+icoeff,m)  = ZERO
+                DO  j = 1, NVAR
+@@ -1341,7 +1346,7 @@
+                END DO
+             END DO
+          ELSE
+-            DO icoeff = 1, NCOEFF-1
++            DO icoeff = 1, NCOEFF_EM-1
+                V_R(vstart+icoeff,m)  = ZERO
+                j = DMAP(icoeff)
+                   ! += f_r(Y_istage) * U_istage
+@@ -1352,7 +1357,7 @@
+             END DO
+ 
+             ! Now include O3 drydep to account for shipping emissions
+-            icoeff = NCOEFF
++            icoeff = NCOEFF_EM
+             V_R(vstart+icoeff,m) = ZERO
+             V_R(vstart+icoeff,m) = V_R(vstart+icoeff,m)                                          &
+                                  + DFDR(NVAR*(icoeff-1)+ind_O3    ) * U(istart+ind_O3    -1,m)   &
+--- a/modified/chemistry_mod.f
++++ b/modified/chemistry_mod.f
+@@ -473,6 +473,8 @@
+       USE GCKPP_ADJ_Global,     ONLY : IND
+       USE GCKPP_ADJ_Global,     ONLY : NCOEFF
+       USE GCKPP_ADJ_Global,     ONLY : JCOEFF
++      USE GCKPP_ADJ_GLOBAL, ONLY : FULL_RATE_VJP,CELL_RATE_VJP
++      USE AEROSOL_MOD, ONLY : feedback_rate
+       USE GCKPP_ADJ_Integrator, ONLY : INTEGRATE_ADJ, NIERR
+       USE GCKPP_ADJ_Integrator, ONLY : NHnew, Nhexit
+       USE GCKPP_ADJ_Parameters, ONLY : NVAR
+@@ -678,6 +680,10 @@
+ 
+          ENDIF
+ 
++         VAR_R_ADJ=0d0
++         CELL_RATE_VJP=.FALSE.
++         IF (DIRECTION<0 .AND. FULL_RATE_VJP)
++     &      CELL_RATE_VJP=ANY(VAR_ADJ/=0d0)
+          CALL INTEGRATE_ADJ( 1, VAR, VAR_ADJ, VAR_R_ADJ, TIN, TOUT,
+      &        ATOL, RTOL, ICNTRL, RCNTRL, ISTATUS, RSTATE)
+ 
+@@ -791,6 +797,8 @@
+ 
+                ! Calculate the adjoint of emissions and drydep rates
+                CALL CALCRATE_ADJ( RRATE_ADJ, I, J, L )
++               IF (CELL_RATE_VJP)
++     &            feedback_rate(:,JJLOOP)=RRATE_ADJ
+             !d!ENDIF
+ 
+          ENDIF
+--- a/adjoint/chemdr_adj.f
++++ b/adjoint/chemdr_adj.f
+@@ -158,6 +158,8 @@
+ !
+       ! References to F90 modules
+       USE AEROSOL_MOD,          ONLY : AEROSOL_CONC, RDAER, SOILDUST
++      USE AEROSOL_MOD,          ONLY : FEEDBACK_SETUP,FEEDBACK_VJP
++      USE AEROSOL_MOD,          ONLY : FEEDBACK_ACCUMULATE
+       USE COMODE_MOD,           ONLY : ABSHUM, CSPEC, ERADIUS, TAREA,
+      &                                 CSPEC_FOR_KPP, JLOP,    R_KPP
+       USE DAO_MOD,              ONLY : AD,       AIRVOL,    ALBD, AVGW
+@@ -572,6 +574,7 @@
+       !=================================================================
+       ! Call RDAER -- computes aerosol optical depths
+       !=================================================================
++      CALL FEEDBACK_SETUP()
+       CALL RDAER( MONTH, YEAR )
+ 
+       !### Debug
+@@ -638,6 +641,7 @@
+       !  Call KPP generated chemical solver. DIRECTION = -1 is adjoint
+       !================================================================
+       CALL GCKPP_ADJ_DRIVER( GET_DIRECTION() )
++      CALL FEEDBACK_VJP(SUNCOS,OPTD,UVALBEDO)
+ 
+       !### Debug
+       IF ( LPRT )
+@@ -747,6 +751,7 @@
+ 
+       ! Use partition adjoint from dkh
+       CALL PARTITION_ADJ( STT_ADJ, STT, N_TRACERS, XNUMOL )
++      CALL FEEDBACK_ACCUMULATE(STT_ADJ)
+ 
+       ! Now use insead of CSPEC_AFTER_CHEM_ADJ (nb, dkh, 01/06/12, adj32_003)
+ !#if      defined( SCIA_KNMI_NO2_OBS ) || defined( SCIA_DAL_NO2_OBS )
+--- a/aerosol_mod.f
++++ b/aerosol_mod.f
+@@ -77,6 +77,24 @@
+       PUBLIC :: AEROSOL_RURALBOX
+       PUBLIC :: RDAER
+       PUBLIC :: CLEANUP_AEROSOL
++      PUBLIC :: FEEDBACK_SETUP, FEEDBACK_VJP, feedback_rate
++      PUBLIC :: FEEDBACK_ACCUMULATE
++      PUBLIC :: feedback_columns, feedback_replay
++      PUBLIC :: feedback_offset,feedback_size,feedback_slot
++      PUBLIC :: feedback_cspec
++      LOGICAL, ALLOCATABLE :: feedback_columns(:,:)
++      LOGICAL :: feedback_replay=.FALSE.
++      REAL*8, ALLOCATABLE :: feedback_rate(:,:)
++      REAL*8, ALLOCATABLE :: aero_od(:,:), aero_area(:,:)
++      REAL*8, ALLOCATABLE :: aero_radius(:,:)
++      REAL*8, ALLOCATABLE :: feedback_stt(:,:,:,:)
++      REAL*8, ALLOCATABLE :: feedback_cspec(:,:)
++      INTEGER, ALLOCATABLE :: feedback_offset(:),feedback_size(:)
++      INTEGER, ALLOCATABLE :: feedback_slot(:)
++      INTEGER :: feedback_tracers(7)
++      INTEGER, ALLOCATABLE :: aero_bin(:,:)
++      INTEGER :: feedback_mode=0
++      REAL*8 :: feedback_step=0d0
+ 
+       !=================================================================
+       ! MODULE VARIABLES
+@@ -1098,7 +1116,7 @@
+          !==============================================================
+ !$OMP PARALLEL DO
+ !$OMP+DEFAULT( SHARED )
+-!$OMP+PRIVATE( I, J, L, JLOOP )
++!$OMP+PRIVATE( I, J, L, JLOOP, IRH )
+ !$OMP+SCHEDULE( DYNAMIC )
+          DO JLOOP = 1, NTLOOP
+ 
+@@ -1131,6 +1149,17 @@
+             WTAREA(JLOOP, N)   = TAREA(JLOOP, N+NDUST)
+             WERADIUS(JLOOP, N) = ERADIUS(JLOOP, N+NDUST)
+ 
++            IF (ALLOCATED(aero_od) .AND. N<=3) THEN
++               IRH=MAXLOC(SCALEOD(I,J,L,:),DIM=1)
++               aero_bin(JLOOP,N)=(N-1)*NRH+IRH
++               aero_od(JLOOP,N)=SCALEOD(I,J,L,IRH)*0.75d0*
++     &            BXHEIGHT(I,J,L)*QAA(4,IND(N))/
++     &            (MSDENS(N)*RAA(4,IND(N))*1d-6)
++               aero_radius(JLOOP,N)=ERADIUS(JLOOP,NDUST+N)
++               aero_area(JLOOP,N)=3d0*SCALEVOL(I,J,L)/
++     &            (aero_radius(JLOOP,N)*MSDENS(N))
++            ENDIF
++
+ 
+          ENDDO
+ !$OMP END PARALLEL DO
+@@ -1180,6 +1209,14 @@
+ 
+             ! Dry surface area
+             DRYAREA = 3.D0 * DAERSL(I,J,L,N-1) / ( REFF * MSDENS(N) )
++
++            IF (ALLOCATED(aero_od)) THEN
++               aero_bin(JLOOP,N+2)=(N-1)*NRH+1
++               aero_od(JLOOP,N+2)=0.75d0*BXHEIGHT(I,J,L)*
++     &            QAA(4,IND(N))/(MSDENS(N)*RAA(4,IND(N))*1d-6)
++               aero_area(JLOOP,N+2)=3d0/(REFF*MSDENS(N))
++               aero_radius(JLOOP,N+2)=REFF
++            ENDIF
+ 
+             ! Add surface area to TAREA array
+             TAREA(JLOOP,N+NDUST) = TAREA(JLOOP,N+NDUST) + DRYAREA
+@@ -1404,4 +1441,301 @@
+ !------------------------------------------------------------------------------
+ 
+       ! End of module
++      SUBROUTINE FEEDBACK_SETUP()
++      USE COMODE_MOD, ONLY : R_KPP, TAREA, CSPEC
++      USE LOGICAL_MOD, ONLY : LSULF, LCARB, LSOA
++      USE LOGICAL_ADJ_MOD, ONLY : LADJ_RRATE
++      USE ERROR_MOD, ONLY : ERROR_STOP
++      USE GCKPP_ADJ_GLOBAL, ONLY : FULL_RATE_VJP
++      IMPLICIT NONE
++      INTEGER :: ios, rows
++      LOGICAL :: enabled
++      INQUIRE(FILE='aerosol_feedback.dat',EXIST=enabled)
++      FULL_RATE_VJP = enabled
++      IF (.NOT. enabled) RETURN
++      OPEN(NEWUNIT=ios,FILE='aerosol_feedback.dat',STATUS='OLD')
++      READ(ios,*) feedback_mode, feedback_step
++      CLOSE(ios)
++      IF (feedback_mode < 1 .OR. feedback_mode > 3 .OR.
++     &    feedback_step <= 0d0 .OR. feedback_step >= 0.1d0)
++     &   CALL ERROR_STOP('Invalid mode or step','FEEDBACK_SETUP')
++      IF (.NOT.(LSULF .AND. LCARB) .OR. LSOA .OR. LADJ_RRATE)
++     &   CALL ERROR_STOP('Unsupported option','FEEDBACK_SETUP')
++      rows = SIZE(TAREA,1)
++      ALLOCATE(feedback_rate(SIZE(R_KPP,2),rows))
++      ALLOCATE(aero_od(rows,5), aero_bin(rows,5))
++      ALLOCATE(aero_area(rows,5), aero_radius(rows,5))
++      ALLOCATE(feedback_offset(rows),feedback_size(rows))
++      ALLOCATE(feedback_slot(rows),feedback_cspec(SIZE(CSPEC,1),
++     &                                           SIZE(CSPEC,2)))
++      feedback_offset=-1
++      feedback_rate = 0d0
++      aero_od = 0d0
++      aero_bin = 1
++      aero_area = 0d0
++      aero_radius = 0d0
++      END SUBROUTINE FEEDBACK_SETUP
++
++      SUBROUTINE FEEDBACK_VJP(suncos, optd, albedo)
++      USE COMODE_MOD, ONLY : R_KPP, TAREA, ERADIUS, CSPEC
++      USE COMODE_MOD, ONLY : IXSAVE,IYSAVE,IZSAVE,JLOP
++      USE DAO_MOD, ONLY : AIRVOL
++      USE ERROR_MOD, ONLY : ERROR_STOP
++      USE IEEE_ARITHMETIC, ONLY : IEEE_IS_FINITE
++      USE TIME_MOD, ONLY : GET_NHMS
++      USE GCKPP_ADJ_GLOBAL, ONLY : FULL_RATE_VJP
++      USE TRACERID_MOD, ONLY : IDTSO4,IDTNIT,IDTNH4
++      USE TRACERID_MOD, ONLY : IDTBCPI,IDTBCPO,IDTOCPI,IDTOCPO
++      IMPLICIT NONE
++
++#     include "cmn_fj.h"
++#     include "jv_cmn.h"
++#     include "comode.h"
++
++      REAL*8, INTENT(IN) :: suncos(MAXIJ)
++      REAL*8, INTENT(IN) :: optd(LLPAR,IIPAR,JJPAR)
++      REAL*8, INTENT(IN) :: albedo(IIPAR,JJPAR)
++      REAL*8, ALLOCATABLE :: mass_bar(:,:), weight(:,:)
++      REAL*8, ALLOCATABLE :: rates(:,:), original_rate(:,:)
++      REAL*8, ALLOCATABLE :: plus(:), slope(:)
++      INTEGER, ALLOCATABLE :: targets(:), grid_rows(:)
++      REAL*8 :: dry, wet, dwet, ddry, denominator, radius
++      REAL*8 :: step, concentration, d, ratio
++      REAL*8 :: original_od(IIPAR,JJPAR), new_area, new_radius
++      REAL*8, ALLOCATABLE :: base_area(:,:), base_radius(:,:)
++      REAL*8, ALLOCATABLE :: saved_cspec(:,:)
++      REAL*8 :: col_plus(IIPAR,JJPAR), col_minus(IIPAR,JJPAR)
++      REAL*8 :: local_step(IIPAR,JJPAR), replay_error
++      INTEGER :: i,j,l,q,n,b,row,k,nt,ng,sg,lev,lastlev
++      INTEGER :: column_count,ky,worst_rate
++      LOGICAL :: photo, hetero
++
++      IF (.NOT. FULL_RATE_VJP) RETURN
++      ALLOCATE(saved_cspec(SIZE(CSPEC,1),SIZE(CSPEC,2)))
++      saved_cspec=CSPEC
++      CSPEC=feedback_cspec
++      photo = feedback_mode /= 2
++      hetero = feedback_mode /= 1
++      nt = COUNT(ANY(feedback_rate(:,1:NTLOOP)/=0d0,DIM=1))
++      ALLOCATE(targets(nt), weight(SIZE(feedback_rate,1),nt))
++      ALLOCATE(rates(SIZE(weight,1),nt))
++      ALLOCATE(original_rate(SIZE(weight,1),nt), plus(nt), slope(nt))
++      ALLOCATE(grid_rows(NTLOOP),mass_bar(NTLOOP,5))
++      ALLOCATE(base_area(NTLOOP,3),base_radius(NTLOOP,3))
++      base_area = TAREA(1:NTLOOP,NDUST+1:NDUST+3)
++      base_radius = ERADIUS(1:NTLOOP,NDUST+1:NDUST+3)
++      mass_bar = 0d0
++      IF (.NOT. ALL(IEEE_IS_FINITE(feedback_rate)))
++     &   CALL ERROR_STOP('Nonfinite rate weight','FEEDBACK_VJP')
++
++      ALLOCATE(feedback_columns(IIPAR,JJPAR))
++      feedback_columns = .FALSE.
++      k = 0
++      DO row=1,NTLOOP
++         IF (.NOT. ANY(feedback_rate(:,row)/=0d0)) CYCLE
++         k = k + 1
++         targets(k) = row
++         weight(:,k) = feedback_rate(:,row)
++         feedback_columns(IXSAVE(row),IYSAVE(row)) = .TRUE.
++      ENDDO
++      column_count = COUNT(feedback_columns)
++      replay_error = 0d0
++      IF (nt > 0) THEN
++         CALL FEEDBACK_CALCRATE(suncos,targets,nt,SIZE(rates,1),
++     &                          original_rate)
++         DO k=1,nt
++            row=targets(k)
++            rates(:,k)=ABS(original_rate(:,k)-R_KPP(row,:))/
++     &                 MAX(ABS(R_KPP(row,:)),1d-30)
++            worst_rate=MAXLOC(rates(:,k),DIM=1,
++     &                        MASK=weight(:,k)/=0d0)
++            IF (rates(worst_rate,k)>1d-10) THEN
++               WRITE(6,*) 'AERO_REPLAY_MISMATCH ', GET_NHMS(),
++     &            row,worst_rate,R_KPP(row,worst_rate),
++     &            original_rate(worst_rate,k),rates(worst_rate,k)
++            ENDIF
++            replay_error=MAX(replay_error,rates(worst_rate,k))
++         ENDDO
++         IF (replay_error > 1d-10)
++     &      CALL ERROR_STOP('Rate replay mismatch','FEEDBACK_VJP')
++      ENDIF
++      ! Each radiative column is independent. Perturb one source layer
++      ! in all active columns, preserving the contraction over targets
++      ! at every level of each perturbed column. Heterogeneous rates
++      ! are box-local, so a hetero-only replay groups all source layers.
++      lastlev=LLPAR
++      IF (.NOT. photo) lastlev=1
++      DO q=1,5
++         n=q
++         IF (q > 3) n=q-2
++         DO lev=1,lastlev
++            ng=0
++            DO row=1,NTLOOP
++               i=IXSAVE(row)
++               j=IYSAVE(row)
++               l=IZSAVE(row)
++               IF (.NOT.feedback_columns(i,j)) CYCLE
++               IF (photo .AND. l/=lev) CYCLE
++               IF (.NOT.photo .AND.
++     &             .NOT.ANY(feedback_rate(:,row)/=0d0)) CYCLE
++               concentration=field_mass(q,i,j,l)
++               IF (q>1 .AND. concentration <= 1d-35) CYCLE
++               ng=ng+1
++               grid_rows(ng)=row
++               IF (photo) THEN
++                  b=aero_bin(row,q)
++                  original_od(i,j)=ODAER(i,j,l,b)
++               ENDIF
++            ENDDO
++            IF (ng==0) CYCLE
++            DO sg=1,-1,-2
++               DO ky=1,ng
++                  row=grid_rows(ky)
++                  i=IXSAVE(row)
++                  j=IYSAVE(row)
++                  l=IZSAVE(row)
++                  concentration=field_mass(q,i,j,l)
++                  step=mass_step(q,concentration)
++                  d=sg*step
++                  IF (photo) THEN
++                     b=aero_bin(row,q)
++                     ODAER(i,j,l,b)=original_od(i,j)+d*aero_od(row,q)
++                     local_step(i,j)=step
++                  ENDIF
++                  IF (hetero) THEN
++                     new_area=base_area(row,n)+d*aero_area(row,q)
++                     new_radius=base_radius(row,n)
++                     IF (n>1) THEN
++                        wet=field_mass(n,i,j,l)*aero_area(row,n)
++                        dry=field_mass(n+2,i,j,l)*aero_area(row,n+2)
++                        dwet=0d0
++                        ddry=0d0
++                        IF (q==n) dwet=d*aero_area(row,q)
++                        IF (q/=n) ddry=d*aero_area(row,q)
++                        wet=wet+dwet
++                        dry=dry+ddry
++                        denominator=wet+2d0*dry
++                        radius=aero_radius(row,n)
++                        IF (denominator>0d0) new_radius=
++     &                     (radius*(wet+dry)+
++     &                      aero_radius(row,n+2)*dry)/denominator
++                     ENDIF
++                     TAREA(row,n+NDUST)=new_area
++                     ERADIUS(row,n+NDUST)=new_radius
++                  ENDIF
++               ENDDO
++               IF (photo) CALL FAST_J(suncos,optd,albedo)
++               CALL FEEDBACK_CALCRATE(suncos,targets,nt,
++     &                               SIZE(rates,1),rates)
++               DO k=1,nt
++                  slope(k)=SUM(weight(:,k)*
++     &                         (rates(:,k)-original_rate(:,k)))
++               ENDDO
++               IF (sg==1) plus=slope
++            ENDDO
++            IF (photo) THEN
++               col_plus=0d0
++               col_minus=0d0
++               DO k=1,nt
++                  row=targets(k)
++                  i=IXSAVE(row)
++                  j=IYSAVE(row)
++                  col_plus(i,j)=col_plus(i,j)+plus(k)
++                  col_minus(i,j)=col_minus(i,j)+slope(k)
++               ENDDO
++            ENDIF
++            DO ky=1,ng
++               row=grid_rows(ky)
++               i=IXSAVE(row)
++               j=IYSAVE(row)
++               l=IZSAVE(row)
++               IF (photo) THEN
++                  mass_bar(row,q)=(col_plus(i,j)-col_minus(i,j))/
++     &                            (2d0*local_step(i,j))
++                  b=aero_bin(row,q)
++                  ODAER(i,j,l,b)=original_od(i,j)
++               ENDIF
++               TAREA(row,n+NDUST)=base_area(row,n)
++               ERADIUS(row,n+NDUST)=base_radius(row,n)
++            ENDDO
++            IF (.NOT.photo) THEN
++               DO k=1,nt
++                  row=targets(k)
++                  i=IXSAVE(row)
++                  j=IYSAVE(row)
++                  l=IZSAVE(row)
++                  concentration=field_mass(q,i,j,l)
++                  IF (q>1 .AND. concentration <= 1d-35) CYCLE
++                  step=mass_step(q,concentration)
++                  mass_bar(row,q)=(plus(k)-slope(k))/(2d0*step)
++               ENDDO
++            ENDIF
++         ENDDO
++      ENDDO
++      IF (photo .AND. nt>0) CALL FAST_J(suncos,optd,albedo)
++      IF (.NOT.ALL(IEEE_IS_FINITE(mass_bar)))
++     &   CALL ERROR_STOP('Nonfinite mass adjoint','FEEDBACK_VJP')
++      ALLOCATE(feedback_stt(IIPAR,JJPAR,LLPAR,7))
++      feedback_stt=0d0
++      feedback_tracers=(/ IDTSO4,IDTNH4,IDTNIT,IDTBCPI,
++     &                    IDTOCPI,IDTBCPO,IDTOCPO /)
++      DO row=1,NTLOOP
++         IF (.NOT.ANY(mass_bar(row,:)/=0d0)) CYCLE
++         i=IXSAVE(row)
++         j=IYSAVE(row)
++         l=IZSAVE(row)
++         ratio=1d0/AIRVOL(i,j,l)
++         feedback_stt(i,j,l,:) = ratio*(/
++     &      mass_bar(row,1),mass_bar(row,1),mass_bar(row,1),
++     &      mass_bar(row,2),2.1d0*mass_bar(row,3),
++     &      mass_bar(row,4),2.1d0*mass_bar(row,5) /)
++      ENDDO
++      WRITE(6,*) 'AERO_FEEDBACK_VJP ', GET_NHMS(), feedback_mode,
++     &           nt, column_count, replay_error, MAXVAL(ABS(mass_bar))
++      DEALLOCATE(feedback_rate,aero_od,aero_bin,aero_area,aero_radius,
++     &           feedback_columns,feedback_cspec,feedback_offset,
++     &           feedback_size,feedback_slot)
++      CSPEC=saved_cspec
++      FULL_RATE_VJP=.FALSE.
++      CONTAINS
++      FUNCTION mass_step(field,concentration) RESULT(delta)
++      INTEGER, INTENT(IN) :: field
++      REAL*8, INTENT(IN) :: concentration
++      REAL*8 :: delta
++      delta=MAX(ABS(concentration),1d-20)*feedback_step
++      IF (field>1) delta=MIN(delta,0.5d0*(concentration-1d-35))
++      END FUNCTION mass_step
++
++      FUNCTION field_mass(f,x,y,z) RESULT(value)
++      INTEGER, INTENT(IN) :: f,x,y,z
++      REAL*8 :: value
++      SELECT CASE(f)
++      CASE(1)
++         value=SO4_NH4_NIT(x,y,z)
++      CASE(2)
++         value=BCPI(x,y,z)
++      CASE(3)
++         value=OCPI(x,y,z)
++      CASE(4)
++         value=BCPO(x,y,z)
++      CASE(5)
++         value=OCPO(x,y,z)
++      END SELECT
++      END FUNCTION field_mass
++
++      END SUBROUTINE FEEDBACK_VJP
++
++      SUBROUTINE FEEDBACK_ACCUMULATE(stt_bar)
++      IMPLICIT NONE
++      REAL*8, INTENT(INOUT) :: stt_bar(:,:,:,:)
++      INTEGER :: slot,tracer
++      IF (.NOT.ALLOCATED(feedback_stt)) RETURN
++      DO slot=1,SIZE(feedback_tracers)
++         tracer=feedback_tracers(slot)
++         stt_bar(:,:,:,tracer)=stt_bar(:,:,:,tracer)+
++     &                        feedback_stt(:,:,:,slot)
++      ENDDO
++      DEALLOCATE(feedback_stt)
++      END SUBROUTINE FEEDBACK_ACCUMULATE
++
+       END MODULE AEROSOL_MOD
+--- a/fast_j.f
++++ b/fast_j.f
+@@ -75,6 +75,7 @@
+ !
+       ! References to F90 modules
+       USE DAO_MOD,      ONLY : T, CLDF
++      USE AEROSOL_MOD,  ONLY : feedback_columns
+       USE ERROR_MOD,    ONLY : ERROR_STOP
+       USE GRID_MOD,     ONLY : GET_YMID
+       USE PRESSURE_MOD, ONLY : GET_PEDGE
+@@ -163,6 +164,9 @@
+ 
+          ! Loop over longitudes
+          DO NLON = 1, IIPAR
++            IF (ALLOCATED(feedback_columns)) THEN
++               IF (.NOT.feedback_columns(NLON,NLAT)) CYCLE
++            ENDIF
+ 
+             ! Cosine of solar zenith angle [unitless] at (NLON,NLAT)
+             CSZA         = SUNCOS( (NLAT-1)*IIPAR + NLON )
+--- a/modified/calcrate.f
++++ b/modified/calcrate.f
+@@ -81,6 +81,7 @@
+       USE gckpp_adj_Global,ONLY : NCOEFF_EM, NCOEFF, JCOEFF
+       USE ADJ_ARRAYS_MOD,  ONLY : RATE_SF
+       USE LOGICAL_ADJ_MOD, ONLY : LADJ_RRATE
++      USE AEROSOL_MOD, ONLY : feedback_replay
+       !********************************************
+       ! Add nitrate effect (lzh, 10/25/2011)
+       USE TRACERID_MOD,       ONLY : IDTSO4, IDTNIT
+@@ -798,7 +799,7 @@
+                   RRATE(KLOOP,NK) = RRATE(KLOOP,NK) +
+      $                 ARSL1K(XAREA,XRADIUS,XDENA,XSTKCF,XSTK,XSQM)
+                ENDDO
+-               IF ( ND52 > 0 ) THEN
++               IF ( ND52 > 0 .AND. .NOT.feedback_replay ) THEN
+                   ! Archive gamma HO2 in AD52
+                    AD52(IX,IY,IZ) =
+      &                 AD52(IX,IY,IZ) + DUMMY3(KLOOP)
+@@ -1068,7 +1069,7 @@
+       !=================================================================
+       ! Store J-values for 5 rxns + POH in ND22 diagnostic
+       !=================================================================
+-      IF ( ND22 > 0 ) THEN
++      IF ( ND22 > 0 .AND. .NOT.feedback_replay ) THEN
+          DO I  = 1, JPHOTRAT(NCS)
+             NK  = NRATES(NCS) + I
+             NKN = NKNPHOTRT(I,NCS)
+@@ -1144,7 +1145,8 @@
+ C *********************************************************************
+ C
+       ! Pass JO1D and N2O5 to "planeflight_mod.f" (mje, bmy, 8/7/03)
+-      CALL ARCHIVE_RXNS_FOR_PF( DUMMY, DUMMY2 )
++      IF (.NOT.feedback_replay)
++     &   CALL ARCHIVE_RXNS_FOR_PF( DUMMY, DUMMY2 )
+ 
+       ! adj_group
+       ! apply scale factors to reaction rates (tww, 05/15/12)
+@@ -1526,3 +1528,56 @@
+ C *********************************************************************
+ C
+       END SUBROUTINE CALCRATE
++
++      SUBROUTINE FEEDBACK_CALCRATE(suncos,targets,nt,nr,values)
++      USE COMODE_MOD, ONLY : CSPEC
++      USE AEROSOL_MOD, ONLY : feedback_replay,feedback_offset,
++     &                        feedback_size,feedback_slot
++      USE ERROR_MOD, ONLY : ERROR_STOP
++      IMPLICIT NONE
++#     include "CMN_SIZE"
++#     include "comode.h"
++      INTEGER, INTENT(IN) :: nt,nr,targets(nt)
++      REAL*8, INTENT(IN) :: suncos(MAXIJ)
++      REAL*8, INTENT(OUT) :: values(nr,nt)
++      INTEGER :: t,k,g,off,n,rate_count
++      INTEGER :: saved_offset,saved_count,target_at(ITLOOP)
++      LOGICAL :: done(0:ITLOOP)
++
++      values=0d0
++      IF (nt==0) RETURN
++      rate_count=NTRATES(NCS)
++      saved_offset=JLOOPLO
++      saved_count=KTLOOP
++      done=.FALSE.
++      target_at=0
++      DO t=1,nt
++         target_at(targets(t))=t
++      ENDDO
++      feedback_replay=.TRUE.
++      DO t=1,nt
++         g=targets(t)
++         off=feedback_offset(g)
++         IF (off<0)
++     &      CALL ERROR_STOP('Missing native block','FEEDBACK_CALCRATE')
++         IF (done(off)) CYCLE
++         done(off)=.TRUE.
++         JLOOPLO=off
++         KTLOOP=feedback_size(g)
++         DO k=1,KTLOOP
++            g=LREORDER(off+k)
++            IF (feedback_slot(g)/=k)
++     &         CALL ERROR_STOP('Rate block changed','FEEDBACK_CALCRATE')
++            CBLK(k,1:NTSPEC(NCS))=CSPEC(g,1:NTSPEC(NCS))
++         ENDDO
++         CALL CALCRATE(suncos)
++         DO k=1,KTLOOP
++            n=target_at(LREORDER(off+k))
++            IF (n==0) CYCLE
++            values(1:rate_count,n)=RRATE_FOR_KPP(k,1:rate_count)
++         ENDDO
++      ENDDO
++      JLOOPLO=saved_offset
++      KTLOOP=saved_count
++      feedback_replay=.FALSE.
++      END SUBROUTINE FEEDBACK_CALCRATE
+--- a/modified/physproc.f
++++ b/modified/physproc.f
+@@ -28,6 +28,8 @@
+       USE COMODE_MOD, ONLY : ABSHUM, AIRDENS, CSPEC,  CSUMA,
+      &                       CSUMC,  ERRMX2,  IXSAVE, IYSAVE, T3,  R_KPP
+       USE TIME_MOD,   ONLY : TIMESTAMP_STRING
++      USE AEROSOL_MOD, ONLY : feedback_cspec,feedback_offset,
++     &                        feedback_size,feedback_slot
+ 
+       IMPLICIT NONE
+ 
+@@ -90,6 +92,7 @@
+       TIME    = TIME        + CHEMINTV
+       TSPMIDC = MOD(TSPMIDC + CHEMINTV,SCDAY)
+       COUNTER = 0
++      IF (ALLOCATED(feedback_cspec)) feedback_cspec=CSPEC
+ 
+       ! Return if we have turned off SMVGEAR
+       IF (IFSOLVE.EQ.0) RETURN
+@@ -288,6 +291,14 @@
+ C *********************************************************************
+ C
+ 
++          IF (ALLOCATED(feedback_offset)) THEN
++             DO KLOOP=1,KTLOOP
++                JLOOP=LREORDER(JLOOPLO+KLOOP)
++                feedback_offset(JLOOP)=JLOOPLO
++                feedback_size(JLOOP)=KTLOOP
++                feedback_slot(JLOOP)=KLOOP
++             ENDDO
++          ENDIF
+           CALL CALCRATE(SUNCOS)
+ 
+           DO KLOOP = 1, KTLOOP

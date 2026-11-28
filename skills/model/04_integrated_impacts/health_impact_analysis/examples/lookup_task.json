@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "project_root": "<external-project-directory>",
+  "lookup_dir": "<external-lookup-directory>",
+  "lookup_version": "local_tables_reviewed_for_task",
+  "model": "GEMM-5COD",
+  "exposure_csv": "inputs/exposure.csv",
+  "population_csv": "inputs/population.csv",
+  "mortality_csv": "inputs/mortality.csv",
+  "output_dir": "outputs/gemm_example",
+  "reference_concentration": 2.4,
+  "estimand": "fixed_rate_attributable_difference",
+  "below_reference": "floor_at_reference",
+  "interpolation": "linear",
+  "age_scheme": "five_year_lower_bounds_0_to_95",
+  "gemm_age_mapping": "80plus_use_80",
+  "baseline_rate_basis": "observed_at_baseline_exposure",
+  "pollutant": "PM2.5",
+  "exposure_metric": "annual_mean",
+  "concentration_unit": "ug/m3",
+  "population_unit": "persons",
+  "mortality_rate_unit": "deaths_per_100000_person_year"
+}

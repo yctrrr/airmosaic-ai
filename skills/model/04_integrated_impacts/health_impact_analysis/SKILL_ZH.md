@@ -1,19 +1,36 @@
 ---
 name: health-impact-analysis
-description: Adapt and review PM2.5 mortality calculation and map templates against aligned exposure, population, baseline rates and RR curves. No executable health adapter.
+description: 使用 GEMM 或 MRBRT2019 查找表，在 R 中计算 PM2.5 分年龄归因死亡、配对情景及两期负担变化的四因素分解。
+compatibility: "R >=4.1; data.table, readxl, jsonlite, fs; explicit external lookup and project directories"
+metadata:
+  version: "1.1.0"
 ---
 
-# 准备 PM2.5 健康影响分析
+# 计算 PM2.5 健康影响
+
+<!-- README-I18N:START -->
 
 [English](SKILL.md) | **中文**
 
-`pm25_hia_calculate_template` 与 `pm25_hia_visualize_template` 是已入目录的 R 模板，不支持 `run-tool`。必须适配任务副本并通过科学检查，不能直接一键运行健康服务。
+<!-- README-I18N:END -->
 
-1. 按[健康方法](../../../../methods/04_integrated_impacts/health_impacts_ZH.md)定义病因、年龄/性别人群、暴露期、基线年份及风险函数版本。
-2. 按[输入字段](references/data_requirements_ZH.md)和[模板操作](references/operations_ZH.md)映射获准的准备数据、显式环境设置及新的外部项目输出。
-3. 在任务副本中适配读取函数、人口分母、死亡率年份、年龄合并和 RR 匹配。source 会执行模板，不能用于发现接口。
-4. 真实计算前先验证简单案例及连接完整性。检查单位、共同人口范围和情景配对，再独立检查格点总量、汇总与地图。
+直接 R 流程读取已准备好的年均 PM2.5、分年龄性别人群数量和分病因年度基线死亡率。执行前阅读[健康方法](../../../../methods/04_integrated_impacts/health_impacts_ZH.md)、[输入契约](references/data_requirements_ZH.md)和[操作说明](references/operations_ZH.md)。
 
-[操作参考](references/operations_ZH.md)提供模板位置及有前提的 R 调用。现有 workflow 示例的相对 source 路径需要适配。模板存在或退出成功不证明流行病学有效，也不授权获取数据。历史参考保持原语言。
+比较各有自身人口和死亡率的年份时，采用[四因素负担分解操作](references/burden_decomposition_ZH.md)及其独立 R 入口。基线与配对浓度情景使用下方流程。
 
-通过[来源记录与系数契约](references/exposure_response_ZH.md)选择外部 ER 版本并检查完整性。真实 GEMM 源单元格及历史/当前 WHO 对数线性系数分别提供，不能互换，也不能直接传给旧 RR 查询模板。本 PM2.5 技能不能直接接入 AQ-Bench 臭氧预测。
+| `model` 选择 | 外部查找表 | 结局 |
+|---|---|---|
+| `GEMM-5COD` | `GEMM_lookup.xlsx` | COPD、IHD、肺癌、LRI、卒中；25岁及以上 |
+| `GEMM-total` | `GEMM_lookup.xlsx` | NCD+LRI；25岁及以上；与五病因总量二选一 |
+| `MRBRT2019` | `MRBRT2019_lookup.xlsx` | 包括糖尿病的六类死亡结局；LRI 还支持儿童 |
+
+1. 查找表保留在 Git 外，并保存[来源和版本记录](references/exposure_response_ZH.md)。简化文件名去掉个人和处理日期标签；表名本身不能证明原始版本或许可。
+2. 准备三张匹配的 CSV，复制 [lookup_task.json](examples/lookup_task.json)，明确参考浓度、年龄映射、单位、来源版本和情景估计量。
+3. 按[操作说明](references/operations_ZH.md)先检查计划，再在授权范围内执行到新的外部目录。计划仅检查配置和文件存在性，不验证表格内容。
+4. 核对人口覆盖、未使用死亡率行、曲线敏感性、分层与空间汇总闭合和输入回执。保留原项目脚本与结果；科学验收由人工完成。
+
+[health_risk.R](scripts/health_risk.R) 仅定义函数，可安全 source；提供 `read_rr_lookup()`、`evaluate_rr()` 和 `calculate_health_impact()`。读入接口实现本地 `assign_CR`/`RR_std` 的查表逻辑，不调用另一项目或其数据加载代码；显式展开适用年龄，不把缺失 RR 填为1。[run_health_impact.R](scripts/run_health_impact.R) 提供默认只检查计划的离线 CLI 和脱敏回执；它是直接脚本，尚无 run-tool/MCP 适配器或操作系统隔离。解析警告、缺失匹配均会停止；不外推、不截断浓度，不先相加细年龄死亡率。
+
+合成回归检查与六组“真实查找表＋虚构健康输入”沙箱计算已验证接口及算术，不能代表真实健康估计验收。LOW/MEAN/UP 是配对曲线敏感性情景，不是汇总或避免死亡的置信区间。GEMM 的80岁以上映射须显式声明；本地历史表的完整来源链和再分发许可仍未核实。
+
+原 `pm25_hia_calculate_template`、`pm25_hia_visualize_template` 仍为禁用的历史模板，原项目计算不变。绘图、原始栅格匹配、人口比例转人数及 GBD 获取属于独立准备步骤。[对数线性系数检查](scripts/validate_loglinear_er.py) 独立保留；本查表 CLI 不计算 IER 或对数线性模型，不能接收 O3 预测。
