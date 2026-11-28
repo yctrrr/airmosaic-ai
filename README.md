@@ -1,6 +1,6 @@
-# AirMosaic AI / 清空智枢
+# AirMosaic / 清空智枢
 
-An atmospheric-environment research agent built around scientific questions, reusable methods, data and computer-operation skills.
+A research agent framework for atmospheric-environment studies: bringing scientific methods, computational models, and data assets together to help researchers investigate pollution causes and assess integrated impacts.
 
 <!-- README-I18N:START -->
 
@@ -8,75 +8,75 @@ An atmospheric-environment research agent built around scientific questions, reu
 
 <!-- README-I18N:END -->
 
-## Research scope
+## Why AirMosaic
 
-AirMosaic connects changes in human activity and the natural environment with emissions, atmospheric concentrations and their impacts. Its goal is to help researchers investigate pollution causes and evaluate impacts through a research architecture that improves with reviewed evidence. A study can focus on one part of this chain or connect several, referencing existing data and methods.
+Atmospheric-environment research naturally spans multiple stages—from socioeconomic and natural drivers, emission accounting, and atmospheric transport and chemistry modeling to health, economic, and climate impact assessment. In day-to-day research, method notes, processing scripts, model configurations, and intermediate outputs are often scattered across studies, making conventions hard to align, code hard to reuse, and new studies prone to starting from scratch.
 
-| Research area | Key coverage | Methods |
-|---|---|---|
-| 01 Socioeconomic and Natural Change | Activity, population, energy, technology, land use, meteorology and natural drivers | [Methods guide](methods/01_socioeconomic_natural_change/README.md) |
-| 02 Emission Inventory | Accounting boundaries, activity/technology-to-emission methods, control efficiency and allocation | [Methods guide](methods/02_emission_inventory/README.md) |
-| 03 Atmospheric Transport and Chemistry | Atmospheric inputs and processes, concentration simulation, observations and evaluation | [Methods guide](methods/03_atmospheric_transport/README.md) |
-| 04 Integrated Impacts | Health, economic, distributional, ecological, agricultural and climate impacts | [Methods guide](methods/04_integrated_impacts/README.md) |
+AirMosaic is built to establish a **human–agent collaborative, traceable research workflow** that helps researchers generate new insights on top of existing work:
 
-Select and combine methods around the scientific question. For example, input–output analysis can describe changes in production and consumption, while emission accounting and atmospheric process modelling can assess their effects on pollution concentrations, health, the economy and ecosystems. Connecting methods requires explicit inputs and outputs, scientific assumptions, spatial and temporal scales, and conditions of applicability. Retain the associated uncertainty so researchers can judge whether the results support the study's conclusions.
+- **Separate scientific reasoning from engineering execution**: `methods/` explains why a method is chosen, along with its assumptions and limitations; `skills/` handles environment setup, code execution, and output verification.
+- **Organize experiments around concrete questions**: researchers define scientific questions and goals in `projects/`; the agent draws on existing methods, skills, and data to run experiments while keeping complete records of code, parameters, and evaluations.
+- **Reuse only after human review**: a successful run does not mean a valid conclusion. Only results and procedures that pass human scientific review enter `assets/` or are distilled into `workflows/` for reuse in follow-up studies.
 
-## How the parts work together
+## Research Scope
 
-`methods/` explains why a method is appropriate and what it can establish. `skills/` describes how a computer uses the required code or software and checks its outputs. Researchers define a question in `projects/`; an agent uses relevant methods, authorized data and available skills to organize experiments, keeping code, configuration, results and evaluation with that project. `workflows/` provides reusable combinations of those steps. `assets/` manages research inputs and data products registered after human review.
+AirMosaic organizes the research chain into four stages. A study can focus deeply on a single stage or link several together—for example, using input–output analysis to characterize shifts in production and consumption, then connecting emission accounting, atmospheric simulation, and health and economic impact assessment. When linking stages, inputs and outputs, spatial and temporal scales, scientific assumptions, and uncertainties must be stated explicitly so researchers can judge whether the results support the conclusions.
+
+| Research Stage | Coverage | Methods |
+| --- | --- | --- |
+| 01 Socioeconomic and Natural Change | Activity levels, population, energy, technology, land use, meteorology, and natural drivers | [Methods guide](methods/01_socioeconomic_natural_change/README.md) |
+| 02 Emission Inventory | Accounting boundaries, activity/technology-to-emission conversion, control efficiency, and spatial/temporal allocation | [Methods guide](methods/02_emission_inventory/README.md) |
+| 03 Atmospheric Transport and Chemistry | Atmospheric inputs, physical and chemical processes, concentration modeling, observations, and evaluation | [Methods guide](methods/03_atmospheric_transport/README.md) |
+| 04 Integrated Impacts | Health, economic, distributional inequality, ecological, agricultural, and climate impacts | [Methods guide](methods/04_integrated_impacts/README.md) |
+
+## Repository Structure and Collaboration
 
 ![Projects retain experimental results; human scientific review decides whether selected outputs enter the asset library](harness/figures/research-review-cycle.png)
 
-The main sequence is `projects/` (retaining experimental results and evaluation) → human scientific review → `assets/` (selected approved outputs only). Reports and review records stay with the project. Revisions feed back into projects and workflows; unapproved results do not enter the asset library. Internal asset organization will be defined later.
+The core flow is `projects/` (running experiments and retaining results and evaluations) → human scientific review → `assets/` (selected approved outputs only). Reports and review records remain in the project; when revisions are needed, work iterates back through projects and workflows.
 
 | Directory | Purpose |
-|---|---|
-| [methods/](methods/README.md) | Human-readable disciplinary background, core questions, method choices, assumptions, quality and interpretation |
-| [skills/](skills/README.md) | Computer-operable code/software instructions, dependencies, configuration, invocation and result checks; acquisition and model operations share the research-stage navigation |
-| [workflows/](workflows/README.md) | Reusable data-and-skill combinations, handoff contracts and verified examples; retain the conditions under which a sequence can be reused |
-| [projects/](projects/README.md) | Scientific questions, study designs, experimental code, configuration, results, evaluation and review records; reference shared methods, skills and data |
-| [assets/](assets/README.md) | Storage and reuse of reviewed outputs; internal organization will be defined later |
-| [catalog/](catalog/) | Capability declarations; `catalog/tools/` is the executable-tool registration source used for discovery and prerequisites |
-| [runtime/](runtime/) | Shared runtime services, CLI and MCP; registered operations reuse one catalog and runner |
-| [config/examples/](config/examples/README.md) | Non-secret parameter and path examples; actual personal settings and credentials remain outside the repository |
-| [harness/](harness/README.md) | Collaboration and agent boundaries, installation, storage, execution records and checks in `harness/checks/` |
+| --- | --- |
+| [methods/](methods/README.md) | Scientific methods for researchers: problem framing, method selection, assumptions, data quality, and result interpretation |
+| [skills/](skills/README.md) | Computer-operable skills: dependencies, configuration, invocation, and output checks, navigated by research stage |
+| [workflows/](workflows/README.md) | Reusable examples combining data and skills |
+| [projects/](projects/README.md) | Concrete study directories: scientific questions, study plans, code and configurations, results, and review records |
+| [assets/](assets/README.md) | Public data and approved outputs available for reuse after human review |
+| [catalog/](catalog/) | Capability and dataset declarations; `catalog/tools/` is the registry source for executable tools |
+| [runtime/](runtime/) | Shared runtime services, CLI, and MCP interfaces backed by one tool catalog and runner |
+| [config/examples/](config/examples/README.md) | Non-secret parameter and path examples; personal settings and credentials stay outside the repository |
+| [harness/](harness/README.md) | Collaboration guidelines, agent boundaries, installation and storage conventions, and automated checks under `harness/checks/` |
 
-The [layout guide](harness/project-layout.md) describes the installed layout. Local environment, package-metadata and cache folders are generated artifacts, not additional scientific layers. [methods/index.yaml](methods/index.yaml) maintains detailed method-to-skill references; the overview does not duplicate a changing capability inventory.
+See the [layout guide](harness/project-layout.md) for the full installed layout. Detailed mappings between methods and skills are maintained in [methods/index.yaml](methods/index.yaml).
 
-## From a study to reusable evidence
+## How a Study Progresses
 
-1. **Define and plan.** The researcher states the scientific question, intended use and acceptance criteria. The agent prepares a plan from the relevant method, data contract and actual skill capabilities, retaining unresolved assumptions for review.
-2. **Acquire, compute and evaluate.** Within the approved scope, use available acquisition and model operations, check each handoff and preserve the actual code, settings, input versions, results and evaluation with the project. Missing implementations or scientific prerequisites require explicit adaptation rather than an invented tool call.
-3. **Review and improve.** Human review assesses the core results, limitations and approved uses. Feedback can revise the experiment and improve its reusable workflow. General computer operations belong in skills; scientific reasoning belongs in methods.
-4. **Reuse selected outputs.** Human scientific review determines which outputs may enter `assets/` for later research. Keep original experimental results and review records with the project. Reports remain with the project; publication is a separate decision. Internal asset organization is outside this revision.
+1. **Define the question and plan**: the researcher states the scientific question, intended use, and acceptance criteria; the agent drafts a plan from the relevant methods, data contracts, and available skills, leaving open assumptions for confirmation.
+2. **Compute and verify**: invoke existing data-acquisition and modeling skills, check handoff data at each step, and record code, parameters, input versions, results, and checks in the project.
+3. **Human review and iteration**: the researcher reviews core findings, limitations, and scope of applicability, revising experiments as needed; generalizable operations go back into skills, and scientific rationale goes into methods.
+4. **Reuse results**: reviewed data products and procedures can be added to `assets/` or `workflows/` for later studies. Workflows capture shared steps, while each new study still defines its own variables, validation strategy, and scientific boundaries.
 
-For example, a reviewed pollution-prediction project can yield a reusable sequence for matching observations and gridded inputs, building models and evaluating held-out predictions. The workflow captures the shared procedure; each new project still decides its target, variables, validation and scientific scope. A successful run alone does not qualify a workflow or data product for every study.
+## Quick Start
 
-Current CLI/MCP discovery and registered execution are implemented through the shared catalog and runner. General autonomous research planning, arbitrary cross-tool orchestration, automatic workflow extraction, scientific approval and data promotion are not implemented services. An agent can guide the documented steps and use supported interfaces, but a workflow description or project manifest does not execute itself. Data registration currently follows the manual [review-and-reuse process](harness/assets.md).
+1. Find the relevant research stage in the [methods library](methods/README.md) and review its assumptions and applicability.
+2. Check inputs, dependencies, readiness, and verification steps for the needed operation in [skill navigation](skills/README.md).
+3. Use [workflows](workflows/README.md) as a reference and specify data, design, budget, and output locations in [projects](projects/README.md) before running.
 
-## Start a task
-
-1. Locate the relevant research area and read its methods, including their assumptions and applicability.
-2. Find the corresponding operation through [skill navigation](skills/README.md), then read its inputs, configuration, invocation, current readiness and result checks.
-3. Use a workflow as a reference and a project to define the study's data, plan, budget, evaluation and output destination; obtain the required review before execution.
-
-Capabilities evolve. Use [category navigation](skills/README.md) and [tool queries](harness/usage/tool-registry.md) for the current entries and dependencies, rather than a fixed capability list in this README:
+Install the development environment and inspect currently registered tools:
 
 ```sh
 python -m pip install -e '.[dev]'
 python -m runtime.cli list-tools --format json
 ```
 
-For setup, see [installation and core usage](harness/usage/core.md), [configuration examples](config/examples/README.md), [run-tool](harness/usage/run-tool.md) and [MCP connection](harness/usage/mcp.md).
+For setup and invocation details, see [installation and core usage](harness/usage/core.md), [tool registry queries](harness/usage/tool-registry.md), [unified execution (`run-tool`)](harness/usage/run-tool.md), [MCP connection](harness/usage/mcp.md), and [configuration examples](config/examples/README.md).
 
-## Data, collaboration and contribution
+## Current Scope, Data, and Contributing
 
-Experimental artifacts belong under `projects/<number_topic>/results/`, following the [project convention](projects/README.md); each task chooses its internal layout. Private project results stay outside Git, and local repository result directories are Git-ignored. Human review separately determines inclusion in `assets/` and public release. Personal configuration and credentials remain separate under the [storage contract](harness/storage-and-credentials.md).
-
-Current runners still use their existing external project-result paths; adapter support for the new project-result path is not implemented. Do not pass that new path to an unsupported interface. Files in compatibility locations remain project experiment records, and successful storage does not mean asset registration. See the [result and review contract](harness/assets.md); this documentation change does not migrate historical results.
-
-Agents follow [AGENTS.md](AGENTS.md). Contributors use the [skill-authoring guide](harness/skill-authoring.md) and [registration guide](harness/tool-registration.md). Detailed method/skill relationships are maintained in [methods/index.yaml](methods/index.yaml), and executable registrations in `catalog/tools/`; routine entry updates do not require expanding this overview.
+- **Current implementation scope**: CLI and MCP tool discovery and execution of registered adapters are wired through the shared catalog and runner. General autonomous research planning, arbitrary cross-tool orchestration, automatic workflow extraction, and online approval or promotion are not yet implemented as services. Documented workflows and project manifests are carried out collaboratively by humans and agents rather than executed automatically.
+- **Data and result storage**: project outputs belong under `projects/<number_topic>/results/`, while private data, personal configurations, and credentials stay outside the repository; see the [storage contract](harness/storage-and-credentials.md).
+- **Collaboration and contributing**: agents follow [AGENTS.md](AGENTS.md). To add or maintain capabilities, refer to the [skill-authoring guide](harness/skill-authoring.md) and [tool-registration guide](harness/tool-registration.md). Routine additions of skills or methods only require updating [methods/index.yaml](methods/index.yaml) and `catalog/tools/`.
 
 ## License
 
-Apache-2.0; see [LICENSE](LICENSE).
+This project is licensed under the Apache-2.0 License; see [LICENSE](LICENSE).
