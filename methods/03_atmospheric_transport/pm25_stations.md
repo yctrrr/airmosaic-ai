@@ -20,6 +20,14 @@ Measurement considerations follow [HJ 817—2018](https://www.mee.gov.cn/ywgz/fg
 
 The 2018 GB 3095 amendment, effective 2019-01-01, expresses particles at actual temperature/pressure and gases at reference conditions. Check retrospective conversion before trend analysis; do not convert by year alone or interpret a definition change as emission reduction. Temperature/pressure evidence and an explicit formula are needed. See the [amendment](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/201808/t20180815_629602.html) and [ministry clarification](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk13/202012/t20201201_810844_wh.html).
 
+## Global observations via OpenAQ
+
+OpenAQ aggregates ground-level observations from multiple providers. Retain the provider, station ID, sensor ID, coordinates, IANA time zone, monitoring type, observation dates and applicable source attribution. A station can contain multiple PM2.5 sensors and a sensor ID can change over time. Check coverage and coordinate history for the requested year before combining series or matching grids. [OpenAQ platform scope](https://docs.openaq.org/about/about) · [Station metadata](https://docs.openaq.org/resources/locations)
+
+The public archive contains time-ending measurements. Next-day midnight marks the end of the final hourly interval of the preceding local date. Derive the expected hours from that station's local midnight boundaries, including 23- and 25-hour daylight-saving days. Apply a coverage rule suited to the source and study. The OpenAQ demonstration used a 75% research threshold. Inspect sampling intervals before processing native daily or subhourly observations. [Time conventions](https://docs.openaq.org/using-the-api/dates-datetimes) · [Archive format](https://docs.openaq.org/aws/about)
+
+The API `/days` route supplies platform day means and coverage metadata. Read UTC period bounds, convert them with the station's IANA time zone and check the resulting date and duration. Store the API mean and any locally aggregated archive mean with distinct processing identifiers. Compare values and coverage on matched station–sensor–days before treating the series as interchangeable. The [OpenAQ acquisition example](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/openaq.md) shows both routes and an observed difference. [OpenAQ aggregation](https://docs.openaq.org/resources/measurements)
+
 ## Daily completeness
 
 This source table preserves the review dated 2026-10-26.

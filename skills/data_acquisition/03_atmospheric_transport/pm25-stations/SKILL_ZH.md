@@ -1,26 +1,27 @@
 ---
 name: pm25-station-acquisition
-description: 选择 PM2.5 站点来源，明确时间、站点历史及质量规则后整理观测表；提供直接调用的 Python 整理助手，无下载器或 run-tool 适配器。
-compatibility: "Direct preparation requires Python with NumPy and pandas; no downloader or registered execution adapter"
+description: 从 OpenAQ 等来源获取 PM2.5 站点观测，明确时间、站点历史及质量规则后整理观测表。提供可直接运行的示例和整理助手。
+compatibility: "Preparation helpers require Python with NumPy and pandas; the OpenAQ API example uses Python 3.10+, requests and IANA time-zone data"
 metadata:
-  version: "1.1.0"
-  reviewed: "2026-11-01"
+  version: "1.2.0"
+  reviewed: "2026-12-02"
 ---
 
 # PM2.5 站点获取与整理
 
 [English](SKILL.md) | **中文**
 
-先选择原始小时发布记录或加工日值产品。本技能在 [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) 和 [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py) 提供直接调用的 Python 助手，但没有工具 ID、下载器或 `run-tool` 适配器。来源、浓度状态和完整性见[站点方法](../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md)，可获取范围见[来源表](../../../../methods/03_atmospheric_transport/pm25_stations_sources_ZH.md)，加工日值见[均一化方法](../../../../methods/03_atmospheric_transport/pm25_homogenized_ZH.md)。
+先选择原始观测、平台计算的日值或均一化产品。本技能提供可直接运行的示例，以及 [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) 和 [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py) 两个整理助手。来源、浓度状态和完整性见[站点方法](../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md)，可获取范围见[来源表](../../../../methods/03_atmospheric_transport/pm25_stations_sources_ZH.md)，均一化日值见[均一化方法](../../../../methods/03_atmospheric_transport/pm25_homogenized_ZH.md)。
 
 ## 获取
 
-明确网络、日期、污染物、站点范围、产品类型与目标目录。2026-10-26 历史检查的公开路线：
+明确网络、日期、污染物、站点范围、产品类型与目标目录，再按来源选择实例。
 
 - [Quotsoft 单日 CSV](references/single-day-example.md)：2024-01-01 站点归档，小时 PM2.5 转长表；时区/小时间隔语义及历史坐标仍待核实。
 - [PANGAEA 均一化发布包](references/homogenized-download-example.md)：2015–2019 发布包与一个序列七天样例；序列 ID 不是已确认国控站号。
+- [OpenAQ 站点获取](references/openaq_ZH.md)提供全球站点与传感器查询、API Key 注册、单日 API 请求和公共归档下载。按国家或经纬度选站，区分站点 `location_id` 与 PM2.5 传感器 `sensor_id`，随输出保留提供者、时区和覆盖率。
 
-两者无需账号/API key；实际 HTTPS、文件处理和限定请求见对应示例，均非 `run-tool` 入口。保存原文件、来源/版本/许可、取得时间与校验摘要；失败先核对原请求，不无声更换来源。
+Quotsoft、PANGAEA 和 OpenAQ S3 归档可免密钥下载。OpenAQ API v3 需要注册密钥。各示例可直接运行。保存原文件、来源/版本/许可、取得时间与校验摘要；重试前先检查请求和已有文件。
 
 ## 整理与检查
 

@@ -2,7 +2,7 @@
 
 [English](pm25_stations_sources.md) | **中文**
 
-公开说明复核日期：2026-10-26。已完成 Quotsoft 2024-01-01 单日站点 CSV 的直接获取和小时 PM2.5 长表检查，步骤及时间见[使用示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md)。随后验证 PANGAEA 均一化发布包、序列/位置表及一个 7 天样例；未读取成员既有原始数据。其余来源仅核对公开说明。
+2026-10-26 复核了 [Quotsoft 2024-01-01 单日 CSV](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md)及 [PANGAEA 发布包和七天样例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md)。2026-12-02 对 OpenAQ 公共归档和认证后的日均 API 做了限量实测，见 [OpenAQ 操作示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/openaq_ZH.md)。
 
 ## 来源选择
 
@@ -11,6 +11,7 @@
 | 中国环境监测总站 | 从[官方站点](https://www.cnemc.cn/)进入当前空气质量发布入口；历史批量导出须确认平台或机构提供的渠道 | 未验证通用历史批量 API；由成员确认权限、导出范围、字段及条款，不把实时展示当作多年归档 |
 | Quotsoft 历史归档 | 按[维护者说明](https://quotsoft.net/air/)直接获取全国站点单日 CSV；本流程采用公开直链，不依赖网盘 | 不需登录/API key；第三方归档与官方发布分开记录。历史站点表的公开直链尚未核实，不用当前坐标冒充历史元数据 |
 | Bai 等均一化日值 | 从 [PANGAEA DOI](https://doi.org/10.1594/PANGAEA.917557)直接取得公开 ZIP；[产品说明](pm25_homogenized_ZH.md)与[操作示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md)分别维护 | 无需登录，CC BY 4.0；2015–2019 日尺度填补/均一化产品，已验证发布包、序列/位置关联及一个 7 天样例；不替代原始小时观测 |
+| OpenAQ | 在 [Explorer](https://explore.openaq.org/)查站点。公共 S3 提供原始观测，API v3 提供平台日均。 | S3 无需登录；API 需注册获取密钥。实测七国归档和一台传感器的日均 API。按目标年份核查站点、传感器及日期覆盖，记录提供者许可。 |
 | 加拿大 NAPS | 从[官方 NAPS 页面](https://www.canada.ca/en/environment-climate-change/services/air-pollution/monitoring-networks-data/national-air-pollution-program.html)进入文件门户或查询工具，选择网络、年份和污染物 | 国际扩展参考，不默认纳入中国流程；需重新适配字段、单位、时区、质量标记及访问要求 |
 | 台湾站点历史整理资料 | 现有接口审查仅发现小时字段整理方法 | 原始发布入口和下载记录尚未确认；不得由字段名推断下载 API，补齐来源证据后才制定获取计划 |
 

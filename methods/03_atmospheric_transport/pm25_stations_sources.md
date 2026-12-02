@@ -2,13 +2,14 @@
 
 **English** | [中文](pm25_stations_sources_ZH.md)
 
-Review dated 2026-10-26. Quotsoft 2024-01-01 station CSV/hourly long-table checks and a PANGAEA release/seven-day sample passed. Other sources have description-level evidence. Dated operations are in the [single-day](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md) and [homogenized](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md) examples.
+The review on 2026-10-26 verified the [Quotsoft single-day example](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md) and [PANGAEA release and seven-day sample](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md). The review on 2026-12-02 verified the public OpenAQ archive and authenticated daily API on bounded samples. See the [OpenAQ acquisition example](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/openaq.md).
 
 | Source | Access and coverage | Evidence and gaps |
 |---|---|---|
 | [CNEMC](https://www.cnemc.cn/) | Official publication; historical exports need an institutional/platform route | No general historical bulk API verified; real-time display is not a multiyear archive |
 | [Quotsoft](https://quotsoft.net/air/) | Public nationwide daily station CSV; declared start 2014-05-13, possible gaps; no account/key | One date verified; historical station-table direct link and time/coordinate semantics unresolved |
 | [Bai et al./PANGAEA](https://doi.org/10.1594/PANGAEA.917557) | Public 2015–2019 daily gap-filled/homogenized ZIP, CC BY 4.0 | Release, series/location relation and seven-day sample checked; not original hourly observations |
+| [OpenAQ](https://explore.openaq.org/) | Global multi-provider PM2.5 measurements. Public S3 archive and API v3 daily means using a registered API key. | Public archive tested across seven countries and daily API tested for one sensor. Inventory station–sensor–days for the target year and check provider terms. |
 | [Canada NAPS](https://www.canada.ca/en/environment-climate-change/services/air-pollution/monitoring-networks-data/national-air-pollution-program.html) | Official year/pollutant portal | Separate international extension requiring fields, units, time zone, flags and access review |
 | Taiwan historical station tables | Hourly-field preparation interface reviewed | Original endpoint/acquisition records unconfirmed; field names do not establish an API |
 

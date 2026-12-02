@@ -10,6 +10,14 @@
 
 `china_sites` 以站点为列，`PM2.5` 为小时质量浓度，单位 µg/m³；`PM2.5_24h` 和 AQI 分别管理。日期跨度、实际提供者和格式见[来源说明](pm25_stations_sources_ZH.md)，已验证小样例见[获取示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md)。公开归档没有逐条提供完整的仪器状态、校准和质量审核信息，不能给所有行标记为“已通过官方质控”。
 
+## OpenAQ 全球站点观测
+
+OpenAQ 汇集不同提供者的地面观测。保留提供者、站点 ID、传感器 ID、经纬度、IANA 时区、监测类型、观测日期及来源署名。一个站点可能有多个 PM2.5 传感器，历史上也可能换仪器。合并序列或匹配网格前，按目标年份核对时间覆盖和坐标历史。[OpenAQ 覆盖说明](https://docs.openaq.org/about/about) · [站点元数据](https://docs.openaq.org/resources/locations)
+
+公共归档保留按观测区间结束时刻标记的读数。次日 00:00 表示前一自然日最后一个小时的结束。从站点当地午夜界定日窗，夏令时切换日可有 23 或 25 小时。完整性阈值应匹配来源和研究用途。OpenAQ 沙箱演示采用 75% 的研究门槛。对原生 24 小时采样或亚小时观测，先核实采样间隔再确定聚合方法。[时间约定](https://docs.openaq.org/using-the-api/dates-datetimes) · [归档格式](https://docs.openaq.org/aws/about)
+
+API 的 `/days` 提供平台日均及覆盖信息。读取 UTC 时间边界，按站点 IANA 时区转换后检查日期和时长。平台日均和本地用归档重算的日均应保留各自的处理标识。把两类序列作为同一指标使用前，按同站、同传感器、同日核对数值和覆盖。[获取实测示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/openaq_ZH.md)给出两条路线及实测差异。[OpenAQ 聚合定义](https://docs.openaq.org/resources/measurements)
+
 ## 观测与使用中可能出现的误差
 
 | 环节 | 潜在问题 | 规范处理 |

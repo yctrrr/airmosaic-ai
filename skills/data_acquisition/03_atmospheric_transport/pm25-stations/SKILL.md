@@ -1,26 +1,27 @@
 ---
 name: pm25-station-acquisition
-description: Select PM2.5 station sources and prepare observation tables with explicit time, station-history and quality rules. Includes direct Python preparation helpers; no downloader or run-tool adapter.
-compatibility: "Direct preparation requires Python with NumPy and pandas; no downloader or registered execution adapter"
+description: Acquire PM2.5 station observations from sources including OpenAQ, and prepare tables with explicit time, station-history and quality rules. Includes direct examples and preparation helpers.
+compatibility: "Preparation helpers require Python with NumPy and pandas; the OpenAQ API example uses Python 3.10+, requests and IANA time-zone data"
 metadata:
-  version: "1.1.0"
-  reviewed: "2026-11-01"
+  version: "1.2.0"
+  reviewed: "2026-12-02"
 ---
 
 # PM2.5 station acquisition and preparation
 
 **English** | [中文](SKILL_ZH.md)
 
-Select original hourly publication records or a processed daily product before acquisition. This skill has direct Python helpers in [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) and [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py), but no tool ID, downloader or `run-tool` adapter. Use the [station method](../../../../methods/03_atmospheric_transport/pm25_stations.md) for provenance, concentration state and completeness, the [source table](../../../../methods/03_atmospheric_transport/pm25_stations_sources.md) for coverage, and the [homogenized method](../../../../methods/03_atmospheric_transport/pm25_homogenized.md) for adjusted daily values.
+Choose original measurements, provider-calculated daily values or a homogenized product. This skill offers direct examples and preparation helpers in [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) and [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py). Use the [station method](../../../../methods/03_atmospheric_transport/pm25_stations.md) for provenance, concentration state and completeness, the [source table](../../../../methods/03_atmospheric_transport/pm25_stations_sources.md) for coverage, and the [homogenized method](../../../../methods/03_atmospheric_transport/pm25_homogenized.md) for adjusted daily values.
 
 ## Acquire
 
-Define network, dates, pollutants, station scope, product type and destination. Public routes with historical checks on 2026-10-26:
+Define network, dates, pollutants, station scope, product type and destination. Use a source-specific example.
 
 - [Quotsoft single-day CSV](references/single-day-example.md): 2024-01-01 station archive, hourly PM2.5 reshaped to long form; time-zone/hour-interval semantics and historical station coordinates remain unresolved.
 - [PANGAEA homogenized release](references/homogenized-download-example.md): 2015–2019 release and one seven-day series sample; series IDs are not confirmed national station codes.
+- [OpenAQ station acquisition](references/openaq.md) covers global station and sensor discovery, API key registration, a single-day API request and a public archive download. Select by country or coordinates, then distinguish `location_id` from the PM2.5 `sensor_id`. Keep the provider, time zone and coverage with the output.
 
-Both require no account/API key. Follow the selected example for actual HTTPS/file handling and bounded requests; neither is a `run-tool` entry. Preserve original files, source/version/license, acquisition time and checksums. Review the original request state after failure rather than silently switching providers.
+Quotsoft, PANGAEA and the OpenAQ S3 archive support public download without an API key. OpenAQ API v3 requires a registered key. These examples run directly. Preserve original files, source/version/license, acquisition time and checksums. Review the request and partial outputs before retrying.
 
 ## Prepare and check
 
