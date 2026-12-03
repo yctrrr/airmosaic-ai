@@ -48,4 +48,4 @@
 
 扩大获取前先确定日期范围、站点范围和请求数量；缺日单列，已有文件先检查后复用，避免重复下载。不因例子可用就扫描全部年份。
 
-[HeQinWill/CNEMC](https://github.com/HeQinWill/CNEMC)是另一公开逐小时采集与归档参考。其字段、覆盖和修订规则应独立核对，不能无缝拼接本例；本项目只核对了说明，没有运行其采集代码。来源代码中关闭证书校验或固定机器路径的写法不应照搬，定时任务也需另行授权。完整比较见[来源说明](../../../../../methods/03_atmospheric_transport/pm25_stations_sources_ZH.md#公开归档和定时采集渠道)。
+[HeQinWill/CNEMC](https://github.com/HeQinWill/CNEMC)是另一公开逐小时采集与归档参考。其字段、覆盖和修订规则应独立核对，不能无缝拼接本例；本项目只核对了说明，没有运行其采集代码。来源代码中关闭证书校验或固定机器路径的写法不应照搬，定时任务也需另行授权。完整比较见[来源说明](../../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md#公开归档和定时采集渠道)。

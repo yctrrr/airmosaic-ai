@@ -11,8 +11,7 @@
 
 ## 本步入口
 
-- [健康风险方法、查找数据与 R 计算](health_impact_analysis/SKILL_ZH.md)：基线率与暴露反应函数分别获取，直接 R 评估支持 GEMM-5COD、GEMM-total、MRBRT2019；历史模板仍未在 run-tool 启用。
-- [两期健康负担变化分解](health_impact_analysis/references/burden_decomposition_ZH.md)沿用健康查表接口，计算室外 PM₂.₅ 负担的四因素变化。
+- [健康风险估计与贡献分解](health_impact_analysis/SKILL_ZH.md)涵盖 GEMM-5COD、GEMM-total 和 MRBRT2019 的直接 R 查表、配对情景比较及两期归因死亡变化的四因素分解。
 - [暴露不平等](exposure_inequality/SKILL_ZH.md)在共同网格上计算人口加权暴露、组间差异、EDI 和集中指数。
 - [GCAM 输出分析](gcam/SKILL_ZH.md)：已注册检查、提取、汇总和绘图；编译和模拟仍未支持。
 

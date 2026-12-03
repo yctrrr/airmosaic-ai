@@ -11,13 +11,11 @@
 
 ## 本步入口
 
-- [CSMAR 概述](csmar/SKILL_ZH.md)：专用说明与处理通过[本地私有能力](../../../harness/usage/local-capabilities_ZH.md)显式选择。
-- [年鉴概述](ind_yearbook/SKILL_ZH.md)：专用模板使用相同的本地选择方式。
+- [统计年鉴与普查](ind_yearbook/SKILL_ZH.md)。工业年鉴专用模板通过本地私有能力启用。
+- 企业数据获取可按来源选择[企业披露](enterprise-disclosure/SKILL_ZH.md)或[CSMAR](csmar/SKILL_ZH.md)。CSMAR 专用操作通过[本地私有能力](../../../harness/usage/local-capabilities_ZH.md)显式启用。
 - [WorldPop](worldpop/SKILL_ZH.md)
-- [企业披露](enterprise-disclosure/SKILL_ZH.md)
 - [能源整理](energy-balance/SKILL_ZH.md)
-- [ERA5：历史气象与自然条件](era5/SKILL_ZH.md)
-- [CAMS：EAC4 历史成分再分析、全球成分预报](cams/SKILL_ZH.md)
+- Copernicus 数据：[共用下载指南](../../../harness/usage/copernicus-downloads.md) · [ERA5 气象](era5/SKILL_ZH.md) · [CAMS 成分](cams/SKILL_ZH.md)
 
 先按问题选择观测、再分析或预报，确认变量、时间、网格与单位，再按技能 完成获取和检查。ERA5/EAC4/预报只在这里维护一份；大气模型和影响评估从 03/04 引用。PM2.5 站点实测仍在 [03 站点技能](../03_atmospheric_transport/pm25-stations/SKILL_ZH.md)。
 

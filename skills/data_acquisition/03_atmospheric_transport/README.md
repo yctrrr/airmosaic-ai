@@ -12,7 +12,7 @@ Station PM2.5 acquisition/preparation and model input contracts from emissions t
 ## Entry points
 
 - [Input preparation](atmospheric-inputs/SKILL.md)
-- [PM2.5 stations](pm25-stations/SKILL.md): distinguish hourly archives and homogenized daily values; no runner adapter.
+- [PM2.5 station acquisition and preparation](pm25-stations/SKILL.md) covers source selection, hourly records, daily products and quality checks.
 - [ERA5 in stage 01](../01_socioeconomic_natural_change/era5/SKILL.md)
 - [CAMS in stage 01](../01_socioeconomic_natural_change/cams/SKILL.md)
 

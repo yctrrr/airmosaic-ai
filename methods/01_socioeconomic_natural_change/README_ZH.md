@@ -10,14 +10,12 @@
 
 | 方法 | 说明 |
 |---|---|
-| 统计年鉴与表格 | [阅读方法](statistical_yearbooks_ZH.md) |
-| 企业来源与披露 | [阅读方法](enterprise_sources_ZH.md) |
-| 企业面板 | [阅读方法](enterprise_panels_ZH.md) |
+| 统计年鉴与普查 | [阅读方法](statistical_yearbooks_ZH.md) |
+| 企业数据来源与面板构建 | [阅读方法](enterprise_sources_ZH.md) |
 | 能源平衡 | [阅读方法](energy_balance_ZH.md) |
 | 能源系统模型分类与排放清单衔接 | [阅读方法](energy_system_models_ZH.md) |
 | 经济模型及关联的实物核算 | [阅读方法](economic_model/README_ZH.md) |
-| 气象再分析 | [阅读方法](era5_ZH.md) |
-| 大气成分产品 | [阅读方法](cams_ZH.md) |
+| Copernicus 气象与大气成分 | [ERA5 气象再分析](era5_ZH.md) · [CAMS 成分再分析与预报](cams_ZH.md) · [共用下载指南](../../harness/usage/copernicus-downloads.md) |
 | 网格人均 GDP | [阅读方法](gridded_gdp_ZH.md) |
 | 人口栅格 | [阅读方法](worldpop_ZH.md) |
 

@@ -12,13 +12,13 @@
 
 2026-10-26 完成 CAMS 全球 PM2.5 预报 API 验证：18:11:02 接受请求，18:12:23 下载并验收通过（北京时间）。检查同一次起报的 0/3/6 小时时效、有效时间、0.4° 网格和单位，使用步骤见[全球预报示例](../skills/data_acquisition/01_socioeconomic_natural_change/cams/references/forecast-api-download-example.md)。
 
-2026-10-26 增补 [PM2.5 站点方法](03_atmospheric_transport/pm25_stations_ZH.md)。其前期证据包含本地研究说明、有限文件清单及已授权远程计算端点上的 README/整理脚本接口审查；没有读取监测原始表。本次正式写入仅使用该草案和公开来源说明，没有重新登录服务器或执行数据任务。公开来源与限度见 [来源说明](03_atmospheric_transport/pm25_stations_sources_ZH.md)；不提交私人目录、连接映射、旧脚本副本或原始日志。该方法的 source_projects/tool_ids 为空。
+2026-10-26 增补 [PM2.5 站点方法](03_atmospheric_transport/pm25_stations_ZH.md)。其前期证据包含本地研究说明、有限文件清单及已授权远程计算端点上的 README/整理脚本接口审查；没有读取监测原始表。本次正式写入仅使用该草案和公开来源说明，没有重新登录服务器或执行数据任务。公开来源与限度见 [来源说明](03_atmospheric_transport/pm25_stations_ZH.md#观测来源与获取)；不提交私人目录、连接映射、旧脚本副本或原始日志。该方法的 source_projects/tool_ids 为空。
 
 2026-10-26 18:24:04–18:24:07（北京时间）完成 Quotsoft 2024-01-01 公开站点 CSV 的获取和小时 PM2.5 长表检查。仅使用本次新下载文件，未读取既有原始数据；历史站点表与时间语义仍待核实。[流程、来源和结果](../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md)保持 reference 状态，无注册执行器。公开逐小时采集参考另列 HeQinWill/CNEMC，仅审阅其说明。
 
 阶段名称统一为 01 社会经济与自然变化、04 综合影响评估；ERA5、CAMS EAC4 与全球预报的技能和方法卡迁入 01，03/04 保留引用。既有工具和数据集 ID 不变。
 
-2026-10-26 19:11:24–19:12:50（北京时间）完成 PANGAEA DOI 917557 均一化发布包的获取、ZIP CRC、表头/位置编号匹配和一个序列 7 天样例检查。仅使用本次新取得的发布包；产品说明与误差在 [均一化日值附页](03_atmospheric_transport/pm25_homogenized_ZH.md)，操作过程在 [获取示例](../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md)。没有重跑均一化、全时段重算或原站号推断。
+2026-10-26 19:11:24–19:12:50（北京时间）完成 PANGAEA DOI 917557 均一化发布包的获取、ZIP CRC、表头/位置编号匹配和一个序列 7 天样例检查。仅使用本次新取得的发布包；产品说明与误差在 [均一化日序列](03_atmospheric_transport/pm25_stations_ZH.md#均一化日序列)，操作过程在 [获取示例](../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md)。没有重跑均一化、全时段重算或原站号推断。
 
 2026-10-26 19:30:16–19:31:15（北京时间）完成 WorldPop 当前 Hub 目录、Global2 `G2_CN_POP_R25A_1km` 的 LIE/2020 唯一元数据筛选及单个官方 GeoTIFF 获取与解码。产品说明见 [WorldPop](01_socioeconomic_natural_change/worldpop_ZH.md)，操作与结果见[小文件示例](../skills/data_acquisition/01_socioeconomic_natural_change/worldpop/references/first-download-example.md)。仅访问官方公开来源和本次新文件；未做人口重采样、区域统计、独立人口总量复核或健康计算。run-tool 预检与本机实际状态单独记录，不将官方文件获取成功写成执行器验证通过。
 
@@ -28,7 +28,7 @@
 
 `script/AQ_Bench.r` 的相对入口、数据字段、训练调参与解释职责、输出和适配项见[臭氧参考案例](../projects/0001_ozone_environmental_drivers/references/air_quality_o3_reference_ZH.md)，能力与任务设计见[需求驱动建模](shared/requirements_driven_model_building_ZH.md)。未修改源码快照及与服务器一致的 SHA256 只留仓库外审计目录。原始代码是复现参考，不是已通过数值验证的标准答案；缺失过滤与索引、划分标签、解释模型来源及背景等需正式适配。
 
-2026-10-26 核对 IHME GBD 官方页面、GBD 2023 原始方法论文及明确标注版本的 IHME 工具指南，补齐[来源与规范化](04_integrated_impacts/ihme_gbd_ZH.md)、[数据范围与下载计划](04_integrated_impacts/ihme_gbd_availability_ZH.md)和[首次获取向导](../skills/data_acquisition/04_integrated_impacts/ihme-gbd-results/references/first-download-guide_ZH.md)。本人完成页面前置操作后，通过 GBD 2023 / Global / All causes / All ages / Both / Deaths / Number / 2023 的单条网页查询及导出；北京时间 21:00 核对新结果，21:02 提交导出，21:05 确认取得 717 字节 ZIP，21:05:42 完成 1 条、18 列 CSV 内容检查。
+2026-10-26 核对 IHME GBD 官方页面、GBD 2023 原始方法论文及明确标注版本的 IHME 工具指南，补齐[数据选择、获取与规范化](04_integrated_impacts/ihme_gbd_ZH.md)和[首次获取向导](../skills/data_acquisition/04_integrated_impacts/ihme-gbd-results/references/first-download-guide_ZH.md)。本人完成页面前置操作后，通过 GBD 2023 / Global / All causes / All ages / Both / Deaths / Number / 2023 的单条网页查询及导出；北京时间 21:00 核对新结果，21:02 提交导出，21:05 确认取得 717 字节 ZIP，21:05:42 完成 1 条、18 列 CSV 内容检查。
 
 旧版工具指南只用于产品范围说明，不用于确认当前 ID 或下载成功。核对现有 manifest 与脚本后，明确独立风险及其他专题参数仍需适配；网页获取不等于 run-tool 已验证。未修改执行代码、绕过访问验证或读取既有原始数据与认证内容。原导出和任务引用保留成员工作区。
 

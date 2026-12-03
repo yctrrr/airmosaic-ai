@@ -69,4 +69,4 @@ The one-record query, ZIP download and CSV checks passed on 2026-10-26. All time
 
 Observed dimension IDs were `population_group=1`, `measure=1`, `location=1`, `sex=3`, `age=22`, `cause=294`, `metric=1`, `year=2023`. They identify all population, deaths, global, both sexes, all ages, all causes, number and the year. Preserve IDs with names. This CSV does not supply the adapter's version ID; do not infer it from these fields.
 
-No task CDP endpoint was verified for the real adapter call, so run-tool execution remains untested. See the [data-range guide](../../../../../methods/04_integrated_impacts/ihme_gbd_availability.md) for other products and candidate scopes.
+No task CDP endpoint was verified for the real adapter call, so run-tool execution remains untested. See the [GBD scope and plans](../../../../../methods/04_integrated_impacts/ihme_gbd.md#official-data-scope) for other products and candidate scopes.

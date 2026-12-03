@@ -1,4 +1,4 @@
-# Run a two-year health burden decomposition
+# Run a health risk contribution decomposition
 
 <!-- README-I18N:START -->
 
@@ -6,7 +6,7 @@
 
 <!-- README-I18N:END -->
 
-Use the [four-factor method](../../../../../methods/04_integrated_impacts/health_burden_decomposition.md) for annual ambient PM₂.₅. The direct R entry reuses the GEMM/MRBRT2019 lookup interface. It needs R ≥ 4.1, `data.table`, `readxl`, `jsonlite`, and `fs`. The synthetic workbook generator also needs `writexl`.
+Use the [health risk contribution decomposition](../../../../../methods/04_integrated_impacts/health_impacts.md#health-risk-contribution-decomposition) for annual ambient PM₂.₅. The direct R entry reuses the GEMM/MRBRT2019 lookup interface. It needs R ≥ 4.1, `data.table`, `readxl`, `jsonlite`, and `fs`. The synthetic workbook generator also needs `writexl`.
 
 ## Prepare a task
 

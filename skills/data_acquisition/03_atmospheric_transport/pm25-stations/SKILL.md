@@ -3,7 +3,7 @@ name: pm25-station-acquisition
 description: Acquire PM2.5 station observations from sources including OpenAQ, and prepare tables with explicit time, station-history and quality rules. Includes direct examples and preparation helpers.
 compatibility: "Preparation helpers require Python with NumPy and pandas; the OpenAQ API example uses Python 3.10+, requests and IANA time-zone data"
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   reviewed: "2026-12-02"
 ---
 
@@ -11,7 +11,7 @@ metadata:
 
 **English** | [中文](SKILL_ZH.md)
 
-Choose original measurements, provider-calculated daily values or a homogenized product. This skill offers direct examples and preparation helpers in [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) and [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py). Use the [station method](../../../../methods/03_atmospheric_transport/pm25_stations.md) for provenance, concentration state and completeness, the [source table](../../../../methods/03_atmospheric_transport/pm25_stations_sources.md) for coverage, and the [homogenized method](../../../../methods/03_atmospheric_transport/pm25_homogenized.md) for adjusted daily values.
+Choose original measurements, provider-calculated daily values or a homogenized product. This skill offers direct examples and preparation helpers in [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) and [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py). The [station observation method](../../../../methods/03_atmospheric_transport/pm25_stations.md) covers source selection, observation quality, daily rules and homogenized products.
 
 ## Acquire
 
@@ -33,7 +33,7 @@ For executable `importlib` loading, local CSV extraction, configuration and resu
 2. Define unique source/network/station/time/observation-type keys; report conflicting duplicates. Count finite, valid, unique observed intervals rather than rows.
 3. Join station history by explicit ID and validity period; check uniqueness and unmatched rows. Unknown historical coordinates remain unknown.
 4. Resolve time zone, hour start/end and day assignment before aggregation. Use the selected dated completeness policy; under the GB 3095 20-hour daily rule, keep insufficient days missing with counts and reasons. Do not count imputation toward observed hours.
-5. Deliver long tables, mappings, station-history version and duplicate/missingness/coverage summaries using the [preparation method](../../../../methods/03_atmospheric_transport/pm25_stations_preparation.md). Existing daily homogenized products do not pass through hourly aggregation.
+5. Deliver long tables, mappings, station-history version and duplicate/missingness/coverage summaries using the [handoff guidance](../../../../methods/03_atmospheric_transport/pm25_stations.md#handoff-and-downstream-use). Use homogenized series at their published daily frequency.
 
 Keep non-secret task settings under `${AIRMOSAIC_CONFIG_DIR}/projects/<project_id>/`. Keep originals, checksums, actual code/settings, derived tables and review evidence with the corresponding project's `results/`, following the [project convention](../../../../projects/README.md). Private project results stay outside Git. Current registered adapters retain their implemented output boundaries; this direct helper does not create an adapter. Only a human scientific decision can admit selected outputs to `assets/`, following the [review contract](../../../../harness/assets.md); no internal asset layout is prescribed here. Keep authentication separate when a selected provider requires it. Historical scripts require manual adaptation; see [legacy interface notes](references/preparation-adaptation.md).
 

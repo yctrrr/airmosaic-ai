@@ -59,7 +59,7 @@ methods:
   - shared/literature_ZH.md
 - method_id: statistical_yearbooks
   category: data_acquisition
-  title: 统计年鉴与表格来源
+  title: 统计年鉴与普查
   document: 01_socioeconomic_natural_change/statistical_yearbooks.md
   status: local_private
   evidence: local_extension_required_for_operational_details
@@ -78,7 +78,7 @@ methods:
   - 01_socioeconomic_natural_change/statistical_yearbooks_ZH.md
 - method_id: enterprise_sources
   category: data_acquisition
-  title: 企业财务、年报与环境披露
+  title: 企业数据来源与面板构建
   document: 01_socioeconomic_natural_change/enterprise_sources.md
   status: mixed
   evidence: current_source_and_recent_task_record
@@ -105,8 +105,6 @@ methods:
   - 01_socioeconomic_natural_change/worldpop.md
   - 04_integrated_impacts/ihme_gbd.md
   - 04_integrated_impacts/ihme_gbd_ZH.md
-  - 04_integrated_impacts/ihme_gbd_availability.md
-  - 04_integrated_impacts/ihme_gbd_availability_ZH.md
   - shared/data_quality.md
   - shared/population_health_ZH.md
   - 01_socioeconomic_natural_change/worldpop_ZH.md
@@ -156,22 +154,6 @@ methods:
   - skills/model/01_socioeconomic_natural_change/times/SKILL.md
   supporting_documents:
   - 01_socioeconomic_natural_change/energy_system_models_ZH.md
-- method_id: enterprise_panel_processing
-  category: data_processing
-  title: 企业主体、面板与统计约束
-  document: 01_socioeconomic_natural_change/enterprise_panels.md
-  status: local_source
-  evidence: current_source_and_recent_task_record
-  source_projects:
-  - enterprise_database
-  tool_ids: []
-  primary_stage: 01_socioeconomic_natural_change
-  applies_to:
-  - 01_socioeconomic_natural_change
-  skills:
-  - skills/data_acquisition/01_socioeconomic_natural_change/csmar/SKILL.md
-  supporting_documents:
-  - 01_socioeconomic_natural_change/enterprise_panels_ZH.md
 - method_id: input_output_analysis
   category: model_use
   title: 投入产出分析与环境扩展
@@ -322,10 +304,10 @@ methods:
   - 04_integrated_impacts/cost_scenarios_ZH.md
 - method_id: concentration_health_model
   category: model_use
-  title: 健康影响与情景配对
+  title: PM2.5 健康风险估计与贡献分解
   document: 04_integrated_impacts/health_impacts.md
   status: mixed
-  evidence: health_method_response_data_contract_and_existing_disabled_templates
+  evidence: risk_lookup_and_paired_estimands_with_synthetic_decomposition_closure_checks
   source_projects:
   - cost_burden
   - airmosaic
@@ -339,17 +321,6 @@ methods:
   - skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md
   supporting_documents:
   - 04_integrated_impacts/health_impacts_ZH.md
-- method_id: health_burden_decomposition
-  category: model_use
-  title: Two-year ambient PM2.5 health burden decomposition
-  document: 04_integrated_impacts/health_burden_decomposition.md
-  status: reviewed_direct_script
-  evidence: published_decomposition_and_synthetic_closure_checks
-  tool_ids: []
-  primary_stage: 04_integrated_impacts
-  applies_to: [04_integrated_impacts]
-  skills: [skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md]
-  supporting_documents: [04_integrated_impacts/health_burden_decomposition_ZH.md]
 - method_id: exposure_inequality
   category: model_use
   title: Socioeconomic inequality in total or source-resolved ambient PM2.5 exposure
@@ -558,14 +529,8 @@ methods:
   document: 03_atmospheric_transport/pm25_stations.md
   supporting_documents:
   - shared/data_quality.md
-  - 03_atmospheric_transport/pm25_stations_sources.md
-  - 03_atmospheric_transport/pm25_stations_preparation.md
-  - 03_atmospheric_transport/pm25_homogenized.md
   - 03_atmospheric_transport/pm25_stations_ZH.md
   - shared/data_quality_ZH.md
-  - 03_atmospheric_transport/pm25_stations_sources_ZH.md
-  - 03_atmospheric_transport/pm25_stations_preparation_ZH.md
-  - 03_atmospheric_transport/pm25_homogenized_ZH.md
   status: reference
   evidence: public_sources_scoped_hourly_archive_and_homogenized_release_sample_checks
   source_projects: []
@@ -683,12 +648,10 @@ methods:
   - 01_socioeconomic_natural_change/worldpop_ZH.md
 - method_id: ihme_gbd_acquisition
   category: data_acquisition
-  title: GBD 健康估计的选择与比较
+  title: IHME GBD 数据选择、获取与规范化
   document: 04_integrated_impacts/ihme_gbd.md
   supporting_documents:
-  - 04_integrated_impacts/ihme_gbd_availability.md
   - 04_integrated_impacts/ihme_gbd_ZH.md
-  - 04_integrated_impacts/ihme_gbd_availability_ZH.md
   status: registered_tools
   evidence: existing_catalog_and_source_specific_documentation
   source_projects: []

@@ -11,13 +11,11 @@ Activity, energy, technology, population and natural conditions. WorldPop suppor
 
 ## Entry points
 
-- [CSMAR overview](csmar/SKILL.md): dedicated instructions and processing are selected through [local private capabilities](../../../harness/usage/local-capabilities.md).
-- [Industrial yearbook overview](ind_yearbook/SKILL.md): dedicated templates use the same explicit local selection.
+- [Statistical yearbooks and censuses](ind_yearbook/SKILL.md). Industrial-yearbook templates require the local private extension.
+- For enterprise data, see [enterprise disclosure](enterprise-disclosure/SKILL.md) or [CSMAR](csmar/SKILL.md). CSMAR operations require the [local private extension](../../../harness/usage/local-capabilities.md).
 - [WorldPop](worldpop/SKILL.md)
-- [Enterprise disclosure](enterprise-disclosure/SKILL.md)
 - [Energy preparation](energy-balance/SKILL.md)
-- [ERA5 meteorology and natural conditions](era5/SKILL.md)
-- [CAMS EAC4 reanalysis and global forecasts](cams/SKILL.md)
+- Copernicus data: [common download guide](../../../harness/usage/copernicus-downloads.md) · [ERA5 meteorology](era5/SKILL.md) · [CAMS composition](cams/SKILL.md)
 
 Choose observations, reanalysis or forecasts by the question, verify variables/time/grid/units, then follow the relevant skill. ERA5/EAC4/forecasts have one primary home here, referenced by 03/04. Station observations remain in [stage 03](../03_atmospheric_transport/pm25-stations/SKILL.md).
 

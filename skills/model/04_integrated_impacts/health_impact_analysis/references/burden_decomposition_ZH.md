@@ -1,4 +1,4 @@
-# 运行两期健康负担变化分解
+# 运行健康风险贡献分解
 
 <!-- README-I18N:START -->
 
@@ -6,7 +6,7 @@
 
 <!-- README-I18N:END -->
 
-本流程用于年均室外 PM₂.₅ 的[四因素分解](../../../../../methods/04_integrated_impacts/health_burden_decomposition_ZH.md)。直接 R 入口复用 GEMM／MRBRT2019 查表接口，需要 R ≥ 4.1、`data.table`、`readxl`、`jsonlite` 和 `fs`。生成合成工作簿另需 `writexl`。
+本流程用于年均室外 PM₂.₅ 的[健康风险贡献分解](../../../../../methods/04_integrated_impacts/health_impacts_ZH.md#健康风险贡献分解)。直接 R 入口复用 GEMM／MRBRT2019 查表接口，需要 R ≥ 4.1、`data.table`、`readxl`、`jsonlite` 和 `fs`。生成合成工作簿另需 `writexl`。
 
 ## 准备任务
 

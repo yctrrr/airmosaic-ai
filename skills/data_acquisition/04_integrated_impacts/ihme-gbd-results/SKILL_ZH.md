@@ -9,7 +9,7 @@ description: 使用已有授权本机浏览器会话及已核实版本/维度 ID
 
 `ihme_gbd_fetch_results` 在已有任务自有 loopback CDP 会话获取病因结果表，不启动浏览器或登录。依赖 Python 3.10+、已安装项目、`pandas`、`requests`、`websocket-client`。
 
-指标选择见 [GBD 方法](../../../../methods/04_integrated_impacts/ihme_gbd_ZH.md)及[可获取范围表](../../../../methods/04_integrated_impacts/ihme_gbd_availability_ZH.md)：死亡、YLLs、YLDs、DALYs、发病/患病可按病因选择；风险归因、SEV、HALE、人口、生育及生命表需各自核实渠道和维度。仅改 `context` 不会补齐风险/专题参数，`population_group` 不表示人口数量导出。
+按 [GBD 官方数据范围](../../../../methods/04_integrated_impacts/ihme_gbd_ZH.md#官方数据范围)选择指标。死亡、YLLs、YLDs、DALYs、发病/患病可按病因选择；风险归因、SEV、HALE、人口、生育及生命表需各自核实渠道和维度。仅改 `context` 不会补齐风险/专题参数，`population_group` 不表示人口数量导出。
 
 ## 准备与运行
 
@@ -30,6 +30,6 @@ python -m runtime.cli run-tool ihme_gbd_fetch_results --project-id example_proje
 
 runner 写入 `AIRMOSAIC_ASSETS_DIR/results/<project_id>/<run_id>/04_integrated_impacts/ihme_gbd_fetch_results/results.csv` 和 `results.csv.json`。检查 sidecar 错误/新鲜状态、返回维度、实际行数、重复键、缺失组合、有限值，以及存在区间时 `lower ≤ val ≤ upper`。错误后残留旧行不算成功。源表与派生核对见[处理验收](references/processing-validation_ZH.md)。
 
-2026-10-26 历史证据：网页路线取得 717 字节 ZIP，含全球/全因/2023/全年龄/两性/死亡/数量单条记录和 18 列；真实 runner 调用仍待 CDP 归属核验。[范围表](../../../../methods/04_integrated_impacts/ihme_gbd_availability_ZH.md)保留产品覆盖与未执行的中国/基线方案。
+2026-10-26 历史证据：网页路线取得 717 字节 ZIP，含全球/全因/2023/全年龄/两性/死亡/数量单条记录和 18 列；真实 runner 调用仍待 CDP 归属核验。中国小表和健康模型基线的候选方案见[分级下载计划](../../../../methods/04_integrated_impacts/ihme_gbd_ZH.md#分级下载计划与验证)。
 
 raw、processed、quality 分开，保留轮次和完整维度。复用缓存 `data/04_integrated_impacts/GBD_MortalityRates/<version>/` 需另行复核发布。不导出账号、cookies 或临时任务链接。

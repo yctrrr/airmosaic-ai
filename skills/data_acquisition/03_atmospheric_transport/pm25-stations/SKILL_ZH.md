@@ -3,7 +3,7 @@ name: pm25-station-acquisition
 description: 从 OpenAQ 等来源获取 PM2.5 站点观测，明确时间、站点历史及质量规则后整理观测表。提供可直接运行的示例和整理助手。
 compatibility: "Preparation helpers require Python with NumPy and pandas; the OpenAQ API example uses Python 3.10+, requests and IANA time-zone data"
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   reviewed: "2026-12-02"
 ---
 
@@ -11,7 +11,7 @@ metadata:
 
 [English](SKILL.md) | **中文**
 
-先选择原始观测、平台计算的日值或均一化产品。本技能提供可直接运行的示例，以及 [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) 和 [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py) 两个整理助手。来源、浓度状态和完整性见[站点方法](../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md)，可获取范围见[来源表](../../../../methods/03_atmospheric_transport/pm25_stations_sources_ZH.md)，均一化日值见[均一化方法](../../../../methods/03_atmospheric_transport/pm25_homogenized_ZH.md)。
+先选择原始观测、平台计算的日值或均一化产品。本技能提供可直接运行的示例，以及 [`scripts/prepare_hourly.py`](scripts/prepare_hourly.py) 和 [`scripts/prepare_daily_product.py`](scripts/prepare_daily_product.py) 两个整理助手。来源选择、观测质量、日均规则和均一化产品见[统一站点方法](../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md)。
 
 ## 获取
 
@@ -33,7 +33,7 @@ Quotsoft、PANGAEA 和 OpenAQ S3 归档可免密钥下载。OpenAQ API v3 需要
 2. 定义来源/网络/站点/时间/观测类型唯一键，报告冲突重复；统计有效、有限且唯一的实测时段，不按行数计数。
 3. 按显式 ID 和有效期连接站点历史，检查唯一和未匹配；历史坐标未知就保留未知。
 4. 聚合前解决时区、小时起止和归日。采用明确版本的完整性规则；GB 3095 的 20 小时门槛下，不足日期保留缺失、计数及原因，插补不计入实测小时。
-5. 按[整理方法](../../../../methods/03_atmospheric_transport/pm25_stations_preparation_ZH.md)交接长表、映射、站点表版本、重复/缺失/覆盖摘要。成品均一化日值不再做小时转日均。
+5. 按[交接要求](../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md#交付与下游使用)整理长表、映射、站点表版本、重复/缺失/覆盖摘要。均一化产品按发布的日频使用。
 
 非秘密任务设置放 `${AIRMOSAIC_CONFIG_DIR}/projects/<project_id>/`。原文件、校验摘要、实际代码/设置、派生表及复核证据保留在对应项目的 `results/`，遵循[项目约定](../../../../projects/README_ZH.md)；私有项目结果放 Git 外。已注册适配器继续遵守自身实际输出边界；直接助手不会创建适配器。仅人类科学复核决定哪些结果可按[复核约定](../../../../harness/assets_ZH.md)进入 `assets/`，这里不规定其内部结构。来源需要认证时单独保留认证状态。历史脚本需人工适配，见[接口记录](references/preparation-adaptation_ZH.md)。
 

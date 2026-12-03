@@ -10,14 +10,12 @@ Explain the upstream activity, population and natural conditions of a study. Sel
 
 | Method | Explanation |
 |---|---|
-| Statistical yearbooks and tables | [Read method](statistical_yearbooks.md) |
-| Enterprise sources and disclosure | [Read method](enterprise_sources.md) |
-| Enterprise panels | [Read method](enterprise_panels.md) |
+| Statistical yearbooks and censuses | [Read method](statistical_yearbooks.md) |
+| Enterprise data sources and panel construction | [Read method](enterprise_sources.md) |
 | Energy balances | [Read method](energy_balance.md) |
 | Energy system models and emission-inventory handoff | [Read method](energy_system_models.md) |
 | Economic models and linked physical accounting | [Read methods](economic_model/README.md) |
-| Meteorological reanalysis | [Read method](era5.md) |
-| Atmospheric composition products | [Read method](cams.md) |
+| Copernicus meteorology and atmospheric composition | [ERA5 meteorological reanalysis](era5.md) · [CAMS reanalysis and forecasts](cams.md) · [Common download guide](../../harness/usage/copernicus-downloads.md) |
 | Gridded GDP per capita | [Read method](gridded_gdp.md) |
 | Gridded population | [Read method](worldpop.md) |
 

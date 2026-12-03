@@ -1,12 +1,12 @@
 ---
 name: health-impact-analysis
-description: 使用 GEMM 或 MRBRT2019 查找表，在 R 中计算 PM2.5 分年龄归因死亡、配对情景及两期负担变化的四因素分解。
+description: 使用 GEMM 或 MRBRT2019 查找表，在 R 中估计 PM2.5 分年龄归因死亡、配对情景差异和两期风险变化的四因素贡献。
 compatibility: "R >=4.1; data.table, readxl, jsonlite, fs; explicit external lookup and project directories"
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
-# 计算 PM2.5 健康影响
+# 估计 PM₂.₅ 健康风险与分解贡献
 
 <!-- README-I18N:START -->
 
@@ -16,7 +16,7 @@ metadata:
 
 直接 R 流程读取已准备好的年均 PM2.5、分年龄性别人群数量和分病因年度基线死亡率。执行前阅读[健康方法](../../../../methods/04_integrated_impacts/health_impacts_ZH.md)、[输入契约](references/data_requirements_ZH.md)和[操作说明](references/operations_ZH.md)。
 
-比较各有自身人口和死亡率的年份时，采用[四因素负担分解操作](references/burden_decomposition_ZH.md)及其独立 R 入口。基线与配对浓度情景使用下方流程。
+估算归因死亡和配对浓度情景差异时，使用下方流程。若要解释各有自身人口和死亡率的两期归因死亡数为何变化，按[健康风险贡献分解](references/burden_decomposition_ZH.md)使用四因素 R 入口。
 
 | `model` 选择 | 外部查找表 | 结局 |
 |---|---|---|

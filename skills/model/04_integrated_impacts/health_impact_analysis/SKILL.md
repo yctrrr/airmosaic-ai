@@ -1,12 +1,12 @@
 ---
 name: health-impact-analysis
-description: Calculate age-specific PM2.5 attributable deaths, paired scenarios, and four-factor changes in burden between years using GEMM or MRBRT2019 lookups in R.
+description: Estimate age-specific PM2.5 attributable deaths and paired scenario differences, and decompose changes between two periods into four contributions using GEMM or MRBRT2019 lookups in R.
 compatibility: "R >=4.1; data.table, readxl, jsonlite, fs; explicit external lookup and project directories"
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
-# Calculate PM2.5 health impacts
+# Estimate and decompose PM₂.₅ health risk
 
 <!-- README-I18N:START -->
 
@@ -16,7 +16,7 @@ metadata:
 
 Use the direct R workflow for prepared annual PM2.5, age-sex population counts and cause-specific annual baseline mortality rates. Read the [health method](../../../../methods/04_integrated_impacts/health_impacts.md), [input contract](references/data_requirements.md) and [operations](references/operations.md) before execution.
 
-For changes between years with their own population and mortality rates, use the [four-factor burden decomposition procedure](references/burden_decomposition.md) and its separate R entry. Use the workflow below for baseline and paired concentration scenarios.
+Use the workflow below for attributable deaths and paired concentration scenarios. To explain the change in attributable deaths between two periods with their own populations and mortality rates, use the [health risk contribution decomposition](references/burden_decomposition.md) R procedure.
 
 | Select `model` | External lookup | Endpoints |
 |---|---|---|

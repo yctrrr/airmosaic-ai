@@ -1,6 +1,6 @@
 # PANGAEA PM2.5 均一化产品：获取与小样例检查
 
-产品来源、加工误差、字段与适用性统一见[方法说明](../../../../../methods/03_atmospheric_transport/pm25_homogenized.md)。本页是操作参考，当前没有此产品的注册工具或 run-tool 入口。
+产品来源、加工误差、字段与适用性统一见[方法说明](../../../../../methods/03_atmospheric_transport/pm25_stations_ZH.md#均一化日序列)。本页是操作参考，当前没有此产品的注册工具或 run-tool 入口。
 
 ## 首次获取
 

@@ -71,4 +71,4 @@
 
 该 CSV 核对出的维度 ID 为：population_group=1、measure=1、location=1、sex=3、age=22、cause=294、metric=1、year=2023。它们对应本页的全人口、死亡、全球、两性合计、全年龄、全因、数量和年份；ID 与名称一起保存。本文件未提供运行器所需的版本 ID，不能由这些导出字段推断版本参数。
 
-现有 run-tool 尚无本次已核验的任务 CDP 端点，未执行真实调用。官方数据类型与后续下载计划见[范围表](../../../../../methods/04_integrated_impacts/ihme_gbd_availability_ZH.md)。
+现有 run-tool 尚无本次已核验的任务 CDP 端点，未执行真实调用。官方数据类型与后续下载计划见[GBD 方法](../../../../../methods/04_integrated_impacts/ihme_gbd_ZH.md#官方数据范围)。

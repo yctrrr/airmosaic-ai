@@ -8,7 +8,7 @@ Air-pollution research connects drivers, emissions, atmospheric transport and ch
 
 Suppose the question is “How accurately can daily mean PM2.5 be estimated in unmonitored areas?” Define the grid or other spatial support, period and concentration unit of the prediction field. Monitored site-days supply training labels and independent evaluation references; they do not provide observations everywhere in the prediction domain.
 
-First build a compatible table. The concentration and meteorological measurements must refer to the intended place, time zone and averaging period. Apply source-specific coverage rules, record station changes and missingness, and verify spatial matching. The [station preparation method](../03_atmospheric_transport/pm25_stations_preparation.md) explains these decisions for the relevant sources.
+First build a compatible table. The concentration and meteorological measurements must refer to the intended place, time zone and averaging period. Apply source-specific coverage rules, record station changes and missingness, and verify spatial matching. The [station preparation method](../03_atmospheric_transport/pm25_stations.md#preparing-a-traceable-observation-table) explains these decisions for the relevant sources.
 
 Choose candidate variables according to what the model will know. Possible families include:
 

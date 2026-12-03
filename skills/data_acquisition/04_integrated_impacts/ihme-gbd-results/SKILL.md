@@ -9,7 +9,7 @@ description: Fetch scoped IHME GBD cause results through ihme_gbd_fetch_results 
 
 Use `ihme_gbd_fetch_results` for cause-result tables in an existing task-owned loopback CDP browser session. It does not launch a browser or authenticate. Python 3.10+, the installed project, `pandas`, `requests` and `websocket-client` are required.
 
-Select indicators using the [GBD method](../../../../methods/04_integrated_impacts/ihme_gbd.md) and [availability table](../../../../methods/04_integrated_impacts/ihme_gbd_availability.md): deaths, YLLs, YLDs, DALYs, incidence/prevalence have cause selections; risk attribution, SEV, HALE, population, fertility and life tables need their own verified route/dimensions. `context` alone does not supply missing risk/topic parameters; `population_group` does not request population counts.
+Consult the [GBD product scope](../../../../methods/04_integrated_impacts/ihme_gbd.md#official-data-scope) to select indicators. Deaths, YLLs, YLDs, DALYs, incidence/prevalence have cause selections; risk attribution, SEV, HALE, population, fertility and life tables need their own verified route/dimensions. `context` alone does not supply missing risk/topic parameters; `population_group` does not request population counts.
 
 ## Prepare and run
 
@@ -30,6 +30,6 @@ Run from the repository root with separate existing asset/configuration/authenti
 
 The runner writes `AIRMOSAIC_ASSETS_DIR/results/<project_id>/<run_id>/04_integrated_impacts/ihme_gbd_fetch_results/results.csv` and `results.csv.json`. Check sidecar error/freshness, returned dimensions, actual rows, duplicate keys, missing combinations, finite values and `lower ≤ val ≤ upper` where bounds exist. Never accept stale rows retained after errors. Source-to-derived checks are in [processing validation](references/processing-validation.md).
 
-Historical evidence on 2026-10-26: the website route acquired a 717-byte ZIP containing one global/all-cause/2023/all-age/both-sex/deaths/number record with 18 columns. The real runner call remains unverified pending task CDP ownership checks. The [availability table](../../../../methods/04_integrated_impacts/ihme_gbd_availability.md) preserves product coverage and unexecuted China/baseline plans.
+Historical evidence on 2026-10-26: the website route acquired a 717-byte ZIP containing one global/all-cause/2023/all-age/both-sex/deaths/number record with 18 columns. The real runner call remains unverified pending task CDP ownership checks. The [download plans](../../../../methods/04_integrated_impacts/ihme_gbd.md#download-plans-and-verification) describe candidate China and baseline tables.
 
 Keep raw, processed and quality artifacts separate, preserving round and all dimensions. Cache publication to `data/04_integrated_impacts/GBD_MortalityRates/<version>/` follows separate review. Do not export account details, cookies or temporary task links.

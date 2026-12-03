@@ -12,7 +12,7 @@
 ## 本步入口
 
 - [输入准备](atmospheric-inputs/SKILL_ZH.md)
-- [PM2.5 站点监测：获取与整理参考](pm25-stations/SKILL_ZH.md)（小时发布归档与均一化日值分别核对；无 run-tool 执行适配器）
+- [PM2.5 站点观测获取与整理](pm25-stations/SKILL_ZH.md)涵盖来源选择、小时记录、日值产品和质量检查。
 - [引用 01：ERA5 气象数据获取](../01_socioeconomic_natural_change/era5/SKILL_ZH.md)
 - [引用 01：CAMS EAC4 / 全球预报获取](../01_socioeconomic_natural_change/cams/SKILL_ZH.md)
 

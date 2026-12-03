@@ -107,11 +107,11 @@ python -m runtime.cli run-tool ihme_gbd_fetch_results --project-id example_proje
 
 按 [PM2.5 skill](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/SKILL.md) 和[单日示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/single-day-example.md)操作。当前验证路线为 Quotsoft 公开 HTTPS CSV，不需账号、API key 或网盘。2024-01-01 文件获取与小时 PM2.5 宽转长已核验；站点历史坐标表、时区和小时起止定义待补齐，先保留站号和原时间标签。
 
-这是第三方对官方发布数据的归档，没有 run-tool 适配器。其他公开定时采集来源、访问要求和未验证项见[来源比较](../../methods/03_atmospheric_transport/pm25_stations_sources.md#公开归档和定时采集渠道)。只处理指定日期的新文件，不部署采集任务、不读取既有原始数据。
+这是第三方对官方发布数据的归档，没有 run-tool 适配器。其他公开定时采集来源、访问要求和未验证项见[来源比较](../../methods/03_atmospheric_transport/pm25_stations_ZH.md#公开归档和定时采集渠道)。只处理指定日期的新文件，不部署采集任务、不读取既有原始数据。
 
 ### PM2.5 均一化日值：独立产品路线
 
-若需要 2015–2019 均一化日序列，先读[产品方法](../../methods/03_atmospheric_transport/pm25_homogenized.md)，再按[获取示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md)从 PANGAEA DOI 917557 取得公开 ZIP，无需账号或令牌。发布包与一个序列的 7 天样例已验证；`S0001` 等产品序列号不当作原国控站号，缺少的有效小时与插补标记不推造。
+若需要 2015–2019 均一化日序列，先读[产品方法](../../methods/03_atmospheric_transport/pm25_stations_ZH.md#均一化日序列)，再按[获取示例](../../skills/data_acquisition/03_atmospheric_transport/pm25-stations/references/homogenized-download-example.md)从 PANGAEA DOI 917557 取得公开 ZIP，无需账号或令牌。发布包与一个序列的 7 天样例已验证；`S0001` 等产品序列号不当作原国控站号，缺少的有效小时与插补标记不推造。
 
 后续按来源逐项推进：WorldPop 人口资料 → IHME GBD 健康数据 → CSMAR/统计年鉴。每项先核对当前产品和数据说明，再做有明确范围的小样例；需要本人登录或选择研究维度时再配合，不批量启动各来源。
 

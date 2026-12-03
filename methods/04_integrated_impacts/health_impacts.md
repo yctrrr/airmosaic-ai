@@ -1,8 +1,8 @@
-# PM2.5 mortality risk and paired scenarios
+# PM₂.₅ health risk estimation and contribution decomposition
 
 **English** | [中文](health_impacts_ZH.md)
 
-Estimate long-term attributable mortality only after selecting a compatible exposure–response model and baseline mortality definition. This method explains scientific decisions; the [health skill](../../skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md) handles configuration, source records, template adaptation and checks.
+Select a compatible exposure–response model and baseline mortality definition to estimate long-term PM₂.₅-attributable deaths and differences between concentration scenarios. Use [health risk contribution decomposition](#health-risk-contribution-decomposition) to compare periods with their own populations and mortality rates. See the [health skill](../../skills/model/04_integrated_impacts/health_impact_analysis/SKILL.md) for configuration, source records and calculation steps.
 
 ## Select the estimand and response model
 
@@ -43,6 +43,30 @@ Declare which paired-scenario estimand is used:
 
 Choose one consistently and label it; do not silently substitute one for the other. A reduction to the model reference makes them coincide when B is the observed baseline count. Preserve negative avoided deaths for worsened exposure. Separate demographic or baseline-rate changes from exposure-only effects. A modeled scenario contrast does not establish an empirically identified policy effect.
 
+## Health risk contribution decomposition
+
+Decompose the change in PM₂.₅-attributable deaths between two periods into contributions measured in deaths. The four factors are population size, age–sex composition, observed cause-specific mortality rates and ambient exposure. Specify the study area, causes and eligible ages. Align spatial units and strata, and use the same exposure–response model, curve branch and reference concentration at both endpoints. Estimating a policy effect requires a separate counterfactual design.
+
+### Define the two burdens
+
+For location g, age–sex stratum a and cause c, use annual deaths D = N × s × m × AF, where N is the location's population in the supplied age–sex universe, s is the stratum share of N, and m is the observed cause-specific mortality rate at that period's exposure, expressed per person-year. Divide input rates per 100,000 person-years by 100,000. Use AF = 1 − RR(C₀) / RR(max(C, C₀)) for annual ambient concentration C and reference C₀ in the modeled range. Apply the same below-reference rule in both periods. Require a common population universe, distinct age–sex strata, matched cause-specific rates and a valid risk curve for each eligible stratum. Report eligible population coverage. An ineligible age can contribute to the population denominator if it is part of the declared universe.
+
+Change is end-year burden minus start-year burden, in deaths. Sum the stratum counts before interpreting area totals. Population size here changes at each location, so its contribution can reflect redistribution among locations. It is distinct from within-location age–sex composition. Choose one cause set and use mutually exclusive cause groups for a combined total. In particular, GEMM NCD+LRI and GEMM five-cause totals are alternative outcome definitions.
+
+### Average the order of factor replacement
+
+Build 16 combinations of four factors by taking each value from the start or end year. For each factor, take the marginal change as it switches to the end year over every subset of the other three. For a subset of size k, use weight 1 / (4 × choose(3, k)). This is equivalent to averaging over all 24 replacement orders. The all-start and all-end combinations are the two burdens. The four contributions sum to their difference, with interactions shared by the factors under this rule. A positive contribution increases burden under the declared accounting model.
+
+Mixed-year combinations are arithmetic quantities. An exposure change in this calculation holds other factors at their assigned endpoint values, including the observed mortality rates for those endpoints. It differs from risk-scaled avoided deaths under a prospective concentration scenario.
+
+### Check and report
+
+Verify the endpoints, closure by stratum and reporting aggregate, and the result when only one factor changes. Retain newly unmatchable areas or strata as an explicit scope problem to resolve before making comparisons. Report separate risk-curve sensitivity branches. For uncertainty intervals, repeat the entire decomposition on matched draws across periods, factors and strata so shared uncertainty is preserved.
+
+The household fuel transition study also changes fuel-use shares as a fifth factor and averages 120 orders. Reproducing that application requires defining overlapping indoor and outdoor exposure and the joint risk and attribution rules. [Household fuel study and Supplementary Note 3](https://pubs.acs.org/doi/10.1021/acs.est.3c03276?goto=supporting-info)
+
+The [direct R procedure](../../skills/model/04_integrated_impacts/health_impact_analysis/references/burden_decomposition.md) implements the four-factor ambient case.
+
 ## Uncertainty and scientific checks
 
 Validate RR=1 gives zero burden; identical scenarios give zero difference; hand arithmetic and `/100000` conversion agree; joins are complete and unique; excluded population is reported; grid totals match disjoint regional sums. Require the exact selected endpoint/age set rather than silently retaining only an intersection. Stop for unsupported concentration ranges, missing curve branches or ambiguous age labels. Never silently cap concentration at 200 or replace unmatched risk with zero.
@@ -58,8 +82,6 @@ The interface requires actual five-year age-sex population counts and observed b
 Both paired estimands above are available as explicit configuration choices. For each LOW/MEAN/UP branch the same people, rates and branch are used in both scenarios. In `risk_scaled_avoided`, the implementation rescales scenario deaths to B_scenario = B_baseline × R(C_scenario)/R(C_baseline), then subtracts its attributable burden from the baseline burden; this equals the avoided-death ratio above. In `fixed_rate_attributable_difference`, both burdens use B_baseline. Curve branch differences remain sensitivity cases, not a joint confidence interval, and may be ordered differently for a scenario contrast.
 
 Synthetic regressions and three-model/two-estimand sandbox calculations using real lookup files passed arithmetic, common-row RR comparison and aggregation checks. No real population/mortality estimate was tested or scientifically accepted. Legacy templates and original project calculations/results are preserved; their disabled run-tool status is unchanged. Lookup origin, cohort variant, licence, study population completeness and real-input validity still require task review.
-
-For changes between two periods with their own observed mortality rates, use the [health burden decomposition](health_burden_decomposition.md).
 
 ## Primary sources
 
