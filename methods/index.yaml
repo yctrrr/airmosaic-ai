@@ -407,7 +407,7 @@ methods:
   - skills/model/shared/machine_learning_model/SKILL.md
 - method_id: geos_chem_workflow
   category: model_use
-  title: GEOS-Chem 输入、编译与浓度交接
+  title: GEOS-Chem simulation
   document: 03_atmospheric_transport/geos_chem.md
   status: reference
   evidence: official_docs_classic_14_8_0_transport_and_public_v35l_chemistry_component_gradient_checks
@@ -420,11 +420,12 @@ methods:
   skills:
   - skills/data_acquisition/03_atmospheric_transport/atmospheric-inputs/SKILL.md
   - skills/model/03_atmospheric_transport/geos-chem/SKILL.md
+  - skills/model/03_atmospheric_transport/gchp/SKILL.md
   supporting_documents:
   - 03_atmospheric_transport/geos_chem_ZH.md
 - method_id: gchp_workflow
   category: model_use
-  title: GCHP global chemistry transport and regional refinement
+  title: GEOS-Chem High Performance (GCHP)
   document: 03_atmospheric_transport/gchp.md
   status: reference
   evidence: official_gchp_hemco_documentation_and_release_template_review

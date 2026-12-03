@@ -7,9 +7,9 @@
 <!-- README-I18N:END -->
 
 
-Model methods from emission interfaces to concentrations. GEOS-Chem maintains two successful routes: Classic 14.8.0 transport tracers and the public v35l chemical forward/adjoint component, with beginner guides, complete templates, parameter meanings and output/gradient checks. Direct helpers have no registered simulation or scheduler adapter.
+## GEOS-Chem simulation
 
-## Entry points
+See the [GEOS-Chem simulation method](../../../methods/03_atmospheric_transport/geos_chem.md) to choose a model for the research question.
 
 - [GEOS-Chem](geos-chem/SKILL.md) covers Classic and the chemistry component of Adjoint.
 - [GCHP](gchp/SKILL.md) covers global and stretched-grid forward runs. The native setup guide is a reference awaiting a project run.

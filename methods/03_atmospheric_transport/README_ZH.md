@@ -10,8 +10,7 @@
 
 | 方法 | 说明 |
 |---|---|
-| 大气模拟设计 | [阅读方法](geos_chem_ZH.md) |
-| GCHP 全球化学输送与区域加密 | [阅读方法](gchp_ZH.md) |
+| GEOS-Chem 模拟 | [Classic、GCHP 与 Adjoint](geos_chem_ZH.md) |
 | 关源试验与浓度响应 | [阅读方法](emission_zero_out_ZH.md) |
 | PM2.5 站点观测（来源、整理、日均与均一化产品） | [阅读方法](pm25_stations_ZH.md) |
 

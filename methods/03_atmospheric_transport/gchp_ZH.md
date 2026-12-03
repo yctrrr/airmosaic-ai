@@ -1,4 +1,4 @@
-# GCHP 全球化学输送与区域加密模拟
+# GEOS-Chem High Performance（GCHP）
 
 [English](gchp.md) | **中文**
 
@@ -6,11 +6,7 @@
 
 GEOS-Chem High Performance（GCHP）是全球化学输送模型，在六面立方球网格上用 FV3 计算输送，由 MAPL/ESMF 管理输入与组件耦合，并用 MPI 跨核并行。同一化学机制可在 Classic 和 GCHP 中运行，网格、输送和输入处理差异仍会影响浓度。[GCHP 模型说明](https://gmd.copernicus.org/articles/15/8731/2022/)
 
-| 研究任务 | 项目入口 |
-|---|---|
-| 全球正向化学、重点区域加密、跨区域输送或部门减排情景 | [GCHP Skill](../../skills/model/03_atmospheric_transport/gchp/SKILL_ZH.md) |
-| 低成本输送试验或经纬网格的正向模拟 | [GEOS-Chem Classic](geos_chem_ZH.md) |
-| 对指定目标和控制量求局地线性灵敏度 | [GEOS-Chem Adjoint](geos_chem_ZH.md)，项目已有公开 v35l 化学分量试验 |
+配置与运行见 [GCHP 技能](../../skills/model/03_atmospheric_transport/gchp/SKILL_ZH.md)。Classic、GCHP 与 Adjoint 的适用问题见 [GEOS-Chem 模拟总览](geos_chem_ZH.md)。
 
 ## 网格与试验设计
 

@@ -1,4 +1,4 @@
-# GEOS-Chem: processes, interventions and local sensitivities
+# GEOS-Chem simulation
 
 **English** | [中文](geos_chem_ZH.md)
 
@@ -6,7 +6,15 @@
 
 GEOS-Chem represents atmospheric composition as the result of emissions, chemical production/loss, transport/mixing and deposition, conditional on meteorology and initial/boundary conditions. A concentration scenario asks how the modeled trajectory changes under an intervention. An adjoint asks how a defined scalar response changes locally with many controls. Neither operation identifies a causal policy effect without a suitable research design. [Model foundation](https://doi.org/10.1029/2001JD000807).
 
-This method maintains two demonstrated routes. [Classic 14.8.0](https://github.com/geoschem/GCClassic/releases/tag/14.8.0) supplies a TransportTracers/MERRA-2/global 4×5/47-layer forward example. The [public v35l fork](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35) supplies its own paired forward/adjoint chemistry component. The latter is not an adjoint switch for Classic 14.8.0 and has not been authenticated as official v36.
+## Choose a GEOS-Chem route
+
+| Model | Research use | AirMosaic method and skill |
+|---|---|---|
+| GEOS-Chem Classic | Forward simulation on a latitude–longitude grid. The project demonstrates transport tracers with [Classic 14.8.0](https://github.com/geoschem/GCClassic/releases/tag/14.8.0) and MERRA-2. | [Forward fields and units](#forward-fields-and-units) · [Classic build and run guide](../../skills/model/03_atmospheric_transport/geos-chem/references/usage.md) |
+| GEOS-Chem High Performance (GCHP) | MPI-parallel global forward simulation on a uniform or stretched cubed-sphere grid. AirMosaic provides a reference configuration and a MEIC regional inventory replacement tutorial. | [GCHP method](gchp.md) · [GCHP skill](../../skills/model/03_atmospheric_transport/gchp/SKILL.md) |
+| GEOS-Chem Adjoint | Local sensitivity of a specified response to initial conditions or emissions. The project demonstrates the chemistry component of the [public v35l fork](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35) with its own paired forward model. | [Adjoint controls and response](#adjoint-controls-and-response) · [Adjoint build and run guide](../../skills/model/03_atmospheric_transport/geos-chem/references/adjoint.md) |
+
+The [GEOS-Chem skill](../../skills/model/03_atmospheric_transport/geos-chem/SKILL.md) collects the Classic and Adjoint guides, configuration templates and output checks. See the evidence below for the scope of the demonstrated runs.
 
 ## Design the comparison
 

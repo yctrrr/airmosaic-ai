@@ -1,4 +1,4 @@
-# GEOS-Chem：大气过程、干预情景与局地敏感性
+# GEOS-Chem 模拟
 
 [English](geos_chem.md) | **中文**
 
@@ -6,7 +6,15 @@
 
 GEOS-Chem 在气象和初始/边界条件约束下，计算排放、化学生成/损失、输送/混合与沉降共同塑造的大气组成。正向情景研究模型轨迹如何随干预改变，伴随研究一个明确标量响应对大量控制量的局地变化率。若无恰当研究设计，两者都不能直接识别政策因果效应。[模型基础](https://doi.org/10.1029/2001JD000807)。
 
-本方法维护两条已示范路线。[Classic 14.8.0](https://github.com/geoschem/GCClassic/releases/tag/14.8.0) 提供 TransportTracers/MERRA-2/全球 4×5/47 层正向案例。[公开 v35l 分支](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35)提供其自身配对的化学正向/伴随分量；它不是 Classic 14.8.0 的伴随开关，也尚未认证为官方 v36。
+## 选择 GEOS-Chem 模型
+
+| 模型 | 研究用途 | AirMosaic 方法与技能 |
+|---|---|---|
+| GEOS-Chem Classic | 经纬网格上的正向模拟。项目已有 [Classic 14.8.0](https://github.com/geoschem/GCClassic/releases/tag/14.8.0) 与 MERRA-2 的输送示踪试验。 | [正向场与单位](#正向场与单位) · [Classic 编译与运行指南](../../skills/model/03_atmospheric_transport/geos-chem/references/usage_ZH.md) |
+| GEOS-Chem High Performance（GCHP） | 用 MPI 在均匀或拉伸立方球网格上做全球正向模拟。项目提供参考配置及 MEIC 区域排放清单替换教程。 | [GCHP 方法](gchp_ZH.md) · [GCHP 技能](../../skills/model/03_atmospheric_transport/gchp/SKILL_ZH.md) |
+| GEOS-Chem Adjoint | 计算指定响应对初态或排放的局地灵敏度。项目用[公开 v35l 分支](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35)及其配套正向模型开展化学分量的正向、伴随和梯度检查。 | [伴随控制量与响应](#伴随控制量与响应) · [Adjoint 编译与运行指南](../../skills/model/03_atmospheric_transport/geos-chem/references/adjoint_ZH.md) |
+
+[GEOS-Chem 技能](../../skills/model/03_atmospheric_transport/geos-chem/SKILL_ZH.md)汇集 Classic 和 Adjoint 的操作指南、配置模板与输出检查。各示范试验的适用范围见下文。
 
 ## 设计对比试验
 

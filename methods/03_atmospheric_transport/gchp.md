@@ -1,4 +1,4 @@
-# GCHP global chemistry transport and regional refinement
+# GEOS-Chem High Performance (GCHP)
 
 **English** | [中文](gchp_ZH.md)
 
@@ -6,11 +6,7 @@
 
 GEOS-Chem High Performance (GCHP) is a global chemistry transport model that uses FV3 on a six-face cubed-sphere grid, couples inputs and components with MAPL/ESMF, and distributes the calculation through MPI. Classic and GCHP can use the same chemistry mechanism. Grid, transport and input treatment can still change concentrations. [GCHP model description](https://gmd.copernicus.org/articles/15/8731/2022/)
 
-| Research task | Project entry point |
-|---|---|
-| Global forward chemistry, regional refinement, long-range transport or sectoral emission scenarios | [GCHP Skill](../../skills/model/03_atmospheric_transport/gchp/SKILL.md) |
-| Lower-cost transport tests or forward runs on a latitude–longitude grid | [GEOS-Chem Classic](geos_chem.md) |
-| Local linear sensitivity for a specified objective and control variable | [GEOS-Chem Adjoint](geos_chem.md), with a public v35l chemistry-component test |
+For configuration and execution, see the [GCHP skill](../../skills/model/03_atmospheric_transport/gchp/SKILL.md). The [GEOS-Chem simulation overview](geos_chem.md) compares Classic, GCHP and Adjoint.
 
 ## Grid and experiment design
 

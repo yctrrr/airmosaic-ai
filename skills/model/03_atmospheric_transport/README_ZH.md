@@ -7,9 +7,9 @@
 <!-- README-I18N:END -->
 
 
-从排放接口到浓度的模型方法。GEOS-Chem 维护 Classic 14.8.0 输送示踪与公开 v35l 化学分量正向/伴随两条成功路线，提供入门教程、完整配置模板、参数解释和输出/梯度检查。当前为直接脚本与操作说明，无注册模拟或调度适配器。
+## GEOS-Chem 模拟
 
-## 本步入口
+按研究问题选择模型，见 [GEOS-Chem 模拟方法](../../../methods/03_atmospheric_transport/geos_chem_ZH.md)。
 
 - [GEOS-Chem](geos-chem/SKILL_ZH.md) 提供 Classic 和 Adjoint 化学分量的操作手册。
 - [GCHP](gchp/SKILL_ZH.md) 提供全球与拉伸网格正向模拟的原生配置指南，目前待项目实测。
