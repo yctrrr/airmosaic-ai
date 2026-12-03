@@ -1,6 +1,6 @@
 # AirMosaic / 清空智枢
 
-AirMosaic is a research agent framework for atmospheric-environment studies that unifies scientific methods, computational models, and data assets to investigate pollution causes and assess integrated impacts.
+A research agent framework for atmospheric-environment studies: bringing scientific methods, computational models, and data assets together to help researchers investigate pollution causes and assess integrated impacts.
 
 <!-- README-I18N:START -->
 
