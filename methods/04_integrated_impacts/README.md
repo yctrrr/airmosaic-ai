@@ -13,7 +13,7 @@ Define the people, sectors or natural systems affected, then align exposure, bas
 | PM₂.₅ health risk estimation and contribution decomposition | [Read method](health_impacts.md) |
 | Socioeconomic inequality in PM₂.₅ exposure | [Read method](exposure_inequality.md) |
 | Cost and distributional scenarios | [Read method](cost_scenarios.md) |
-| Scenario output interpretation | [Read method](gcam.md) |
+| Running GCAM scenarios and analyzing outputs | [Read method](gcam.md) |
 | IHME GBD selection, acquisition and preparation | [Read method](ihme_gbd.md) |
 
 Configuration, invocation and actual execution status are in the [acquisition skills](../../skills/data_acquisition/04_integrated_impacts/README.md) and [model skills](../../skills/model/04_integrated_impacts/README.md).

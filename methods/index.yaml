@@ -334,7 +334,7 @@ methods:
   supporting_documents: [04_integrated_impacts/exposure_inequality_ZH.md]
 - method_id: gcam_output_analysis
   category: model_use
-  title: GCAM 输出分析
+  title: GCAM 情景运行与输出分析
   document: 04_integrated_impacts/gcam.md
   status: registered_tools
   evidence: current_manifest_and_skill_guides
