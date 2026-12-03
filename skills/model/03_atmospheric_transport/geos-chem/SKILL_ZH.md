@@ -10,7 +10,7 @@ metadata:
 
 [English](SKILL.md) | **中文**
 
-**阶段：**03，大气输送与化学。科学解释先读[方法说明](../../../../methods/03_atmospheric_transport/geos_chem_ZH.md)。
+**阶段**：03，大气输送与化学。科学解释先读[方法说明](../../../../methods/03_atmospheric_transport/geos_chem_ZH.md)。
 
 需要用 MPI 并行做全球或拉伸网格正向模拟时，参阅 [GCHP Skill](../gchp/SKILL_ZH.md)。
 

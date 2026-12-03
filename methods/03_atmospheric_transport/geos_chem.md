@@ -30,29 +30,29 @@ $$
 x_{n+1}=F_n(x_n,E_n),\qquad
 \lambda_N=q_N,\qquad
 \lambda_n=q_n+
-\left(\frac{\partial F_n}{\partial x_n}\right)^{\!T}\lambda_{n+1},\qquad
-g_{E_n}=\left(\frac{\partial F_n}{\partial E_n}\right)^{\!T}\lambda_{n+1}.
+\left(\frac{\partial F_n}{\partial x_n}\right)^{T}\lambda_{n+1},\qquad
+g_{E_n}=\left(\frac{\partial F_n}{\partial E_n}\right)^{T}\lambda_{n+1}.
 $$
 
 The forward run supplies the reference trajectory. During the reverse run, the model reloads checkpointed quantities and applies the adjoint of each enabled process in reverse order. In v35l, `CALC_ADJ_FORCE_FOR_SENS` adds the objective derivative to `STT_ADJ`. Subsequent reverse routines propagate it through chemistry, transport and other enabled processes. A single scalar objective yields a gradient field over many emission controls. A receptor mask specifies where the objective is evaluated. The emission control and its perturbation specify where emissions change. [Adjoint formulation](https://doi.org/10.5194/acp-7-2413-2007) · [v35l driver](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35/blob/master/code/adjoint/inverse_driver.f#L1099) · [forcing and reverse processes](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35/blob/master/code/adjoint/geos_chem_adj_mod.f#L802).
 
 ### Premature deaths as the objective
 
-For the fixed-rate attributable burden, let $r$ index receptor cells, $a$ age–sex strata and $k$ causes. Use population counts $P$, matched baseline death rates $m$ per 100,000 per year, reference concentration $C_{\rm ref}$, and mean exposure $\bar C_r=\sum_n w_n C_{r,n}$ with normalized time weights. Select compatible endpoints and apply the reference rule of the health model. [Health impact method](../04_integrated_impacts/health_impacts.md).
+For the fixed-rate attributable burden, let $r$ index receptor cells, $a$ age–sex strata and $k$ causes. Use population counts $P$, matched baseline death rates $m$ per 100,000 per year, reference concentration $C_{\mathrm{ref}}$, and mean exposure $\bar C_r=\sum_n w_n C_{r,n}$ with normalized time weights. Select compatible endpoints and apply the reference rule of the health model. [Health impact method](../04_integrated_impacts/health_impacts.md).
 
 $$
-B_{r,a,k}=\frac{P_{r,a}\,m_{r,a,k}}{100\,000},\qquad
+B_{r,a,k}=\frac{P_{r,a}\thinspace m_{r,a,k}}{100\thinspace 000},\qquad
 J=\sum_{r,a,k} B_{r,a,k}
-  \left[1-\frac{RR_{a,k}(C_{\rm ref})}
-  {RR_{a,k}(\max(\bar C_r,C_{\rm ref}))}\right].
+  \left[1-\frac{RR_{a,k}(C_{\mathrm{ref}})}
+  {RR_{a,k}(\max(\bar C_r,C_{\mathrm{ref}}))}\right].
 $$
 
 $$
 \frac{\partial J}{\partial \bar C_r}
 =\sum_{a,k}B_{r,a,k}
-  \frac{RR_{a,k}(C_{\rm ref})RR'_{a,k}(\bar C_r)}
+  \frac{RR_{a,k}(C_{\mathrm{ref}})RR'_{a,k}(\bar C_r)}
        {RR_{a,k}(\bar C_r)^2}
-\quad(\bar C_r>C_{\rm ref}).
+\quad(\bar C_r>C_{\mathrm{ref}}).
 $$
 
 With a piecewise-linear relative-risk lookup, use the slope of the active interval. Below the reference the derivative is zero under this floor rule. At the reference or an interpolation knot, check for distinct one-sided derivatives. Apply the chain rule for the exposure definition: each surface step receives its time weight $w_n$, together with the relevant PM₂.₅ component coefficient and mass-to-concentration conversion. For a component in kg per box, the latter is $10^9/V_{r,n}$, with box air volume $V$ in m³. The resulting derivative with respect to tracer mass is the adjoint forcing. A mortality objective needs its own forcing calculation in the solver. In the prototype, the added Fortran routine updates both the scalar `COST_FUNC` and the tracer gradient in `STT_ADJ`. [Published mortality objective in GEOS-Chem](https://doi.org/10.1038/s41612-024-00869-x).
@@ -85,10 +85,10 @@ emission_scale_adj = emission_scale_adj + anthropogenic_bc * bc_source_adj
 For sector or facility $A$, supply its own emission perturbation $\Delta E_A$ with the same species, source cells, injection layers and time intervals as the gradient. Positive $\Delta E_A$ increases emissions. The first-order change in $J$ and the finite zero-out response are:
 
 $$
-\Delta J\;\simeq\;\sum_{g,l,p,n}
+\Delta J \simeq \sum_{g,l,p,n}
    \frac{\partial J}{\partial E_{g,l,p,n}}\Delta E_{A,g,l,p,n},
 \qquad
-D_A^{\rm off}=J(E^0)-J(E^0-E_A).
+D_A^{\mathrm{off}}=J(E^0)-J(E^0-E_A).
 $$
 
 If facility emissions are a fixed fraction of an aggregate channel throughout a control group and share its injection profile, multiply the aggregate scale gradient by that fraction and the signed fractional change at the facility. Otherwise preserve the facility's time, species and vertical allocation and pair it with the corresponding derivatives, or add a facility control to both the forward injection and its adjoint. The same grid cell may contain multiple plants. An aggregate inventory alone cannot identify their individual emissions. [Point-source sensitivity and injection height](https://pmc.ncbi.nlm.nih.gov/articles/PMC7494583/).
@@ -101,7 +101,7 @@ For a single source cell choose a direction $d$ with only that control active. F
 
 $$
 \frac{J(s+\varepsilon d)-J(s-\varepsilon d)}{2\varepsilon}
-\;\simeq\; \nabla_s J(s)^{T}d.
+\simeq \nabla_s J(s)^{T}d.
 $$
 
 Test more than one small perturbation and report both absolute discrepancies and relative discrepancies where the reference derivative is resolvable. The health-objective prototype propagated a GEMM risk derivative through the three-hour v35l chemistry component for one initial BC pulse patterned on industrial emissions. Independent mortality calculations from perturbed concentrations agreed with the adjoint for that pulse. The continuous inventory-emission pathway above was checked in source code. It still requires paired perturbation tests with the corresponding model processes, emissions mapping and exposure window before scientific use.
@@ -112,7 +112,7 @@ In the forward model, `AEROSOL_CONC` maps tracer mass $\mathbf m$ to a vector $\
 
 Write $\mathbf z_{\mathrm{ph}}=\boldsymbol\tau(\mathbf a)$ for the aerosol optical depth from `RDAER`, and $\mathbf z_{\mathrm{het}}=(\mathbf A(\mathbf a),\mathbf r_e(\mathbf a))$ for the surface area and effective radius it diagnoses. With meteorology and other explicit inputs fixed at the checkpoint, the chemistry rates have two dependencies:
 
-$$
+```math
 \begin{aligned}
 \mathbf a&\longrightarrow\boldsymbol\tau
   \xrightarrow{\text{FAST\_J}}\mathbf j_{\mathrm{ph}}
@@ -120,7 +120,7 @@ $$
 \mathbf a&\longrightarrow(\mathbf A,\mathbf r_e)
   \xrightarrow{\text{CALCRATE}}\mathbf k_{\mathrm{het}}.
 \end{aligned}
-$$
+```
 
 At fixed relative humidity, each aerosol contribution to optical depth is linear in mass concentration within its optical bin. The wet surface area has the form $A_w=3a_w g^3/(\rho r_w)$, with hygroscopic radius growth $g$ and density $\rho$. For BC and OC, the patch follows the native sequence for combining wet and dry terms, including $A=A_w+A_d$ and $r_e=(r_w A+r_d A_d)/(A+A_d)$. These properties affect photolysis across layers of the same column and heterogeneous uptake within the grid box, including N₂O₅ hydrolysis. [Forward aerosol code](https://github.com/stevezhang1990/GEOS-Chem-adjoint-v35/blob/master/code/aerosol_mod.f#L910) · [Adjoint basis](https://doi.org/10.5194/acp-7-2413-2007).
 
@@ -142,7 +142,7 @@ $$
                    \bar m_\nu^{\mathrm{prechem}}.
 $$
 
-The reported unit is deaths per unit scale, so a 10% increase gives the linear estimate $0.1\,\partial J/\partial s_{fp}$. The factory result already includes $E_\nu$. The example injects synthetic tracer mass directly, including NOₓ in the native NOₓ family expressed as NO₂-equivalent mass. Conventional inventory emissions remain disabled.
+The reported unit is deaths per unit scale, so a 10% increase gives the linear estimate $0.1\thinspace\partial J/\partial s_{fp}$. The factory result already includes $E_\nu$. The example injects synthetic tracer mass directly, including NOₓ in the native NOₓ family expressed as NO₂-equivalent mass. Conventional inventory emissions remain disabled.
 
 Validate each single-plant and joint-species direction with fresh positive and negative forward cases that retain both feedback mechanisms. Use identical meteorology, restart, GEMM lookup and receiver weights. Recalculate the objective independently from concentrations in R, then compare its centered difference above with the matching factory gradient or sum of gradients. The demonstration uses ±10% for four A-plant single-species controls and A/B/C joint controls, with an additional ±3% A-plant joint check. It accepts absolute error ≤0.02 deaths per unit scale or relative error ≤5% of the centered difference. Check the internal feedback step separately from the end-to-end emission perturbation.
 
@@ -159,7 +159,7 @@ For each predeclared h=0.1,0.03,0.01, retain baseline/plus/minus forward states 
 | Route | Evidence and limit |
 |---|---|
 | Classic 14.8.0 | 2019-01-01 00–01 UTC completed with exit zero; 21 concentration and 21 restart fields passed time/grid/levels/species/units/averaging/finite-content checks. Demonstrates the bounded transport operation chain. |
-| Public v35l | 2026-10-26 03–06 UTC, GEOS-FP, 43 tracers; nine final native calls completed. Relative L2 errors 1.4639%, 2.6269%, 6.2708%; two larger steps met the criterion, the smallest failed. Local exception counts 829/830/895 of 3,312 surface cells (|FD|>1 and relative error>5%). |
+| Public v35l | 2026-10-26 03–06 UTC, GEOS-FP, 43 tracers; nine final native calls completed. Relative L2 errors 1.4639%, 2.6269%, 6.2708%; two larger steps met the criterion, the smallest failed. Local exception counts 829/830/895 of 3,312 surface cells (\|FD\|>1 and relative error>5%). |
 
 The v35l chemistry component excludes conventional inventory emissions, transport, convection, PBL mixing, dry/wet deposition, acetone ocean exchange and dust settling. The standard initial-NOₓ profile retains the native warning about missing aerosol feedback. The optional factory GEMM profile adds synthetic tracer injection and the two RDAER feedback paths described above. Its initial field is a legacy 2005 payload with time metadata adapted to an explicitly artificial operating point; its 43 species names are not embedded independently in BPCH. UV is a legacy climatology and native TOMS is fixed to 2010 for later years. Modern meteorology does not turn these inputs into a realistic 2026 atmosphere. These constraints require separate resolution before real emission sensitivity, inversion, pollution reconstruction or policy inference.
 
