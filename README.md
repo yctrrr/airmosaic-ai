@@ -18,6 +18,8 @@ AirMosaic is built to establish a **human–agent collaborative, traceable resea
 - **Organize experiments around concrete questions**: researchers define scientific questions and goals in `projects/`; the agent draws on existing methods, skills, and data to run experiments while keeping complete records of code, parameters, and evaluations.
 - **Reuse only after human review**: a successful run does not mean a valid conclusion. Only results and procedures that pass human scientific review enter `assets/` or are distilled into `workflows/` for reuse in follow-up studies.
 
+In how humans and agents collaborate, AirMosaic avoids over-prescribing what to do at every step (see [The Bitter Lesson](https://bitterlesson.org/)). Overly rigid, step-by-step workflows can limit AI models' room to explore and quickly become outdated as underlying models advance; instead, the project provides scientific methods, tool interfaces, and research framing, leaving concrete experimental combinations and exploration to the agent while researchers guide the scientific question and make the final judgment.
+
 ## Research Scope
 
 AirMosaic organizes the research chain into four stages. A study can focus deeply on a single stage or link several together—for example, using input–output analysis to characterize shifts in production and consumption, then connecting emission accounting, atmospheric simulation, and health and economic impact assessment. When linking stages, inputs and outputs, spatial and temporal scales, scientific assumptions, and uncertainties must be stated explicitly so researchers can judge whether the results support the conclusions.
