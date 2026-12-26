@@ -1,0 +1,9 @@
+/web/plot-vendor.js
+/node_modules/
+/dist/
+/.env*
+/workspaces*.json
+/connections*.json
+/projects/
+/.history/
+/test-results/

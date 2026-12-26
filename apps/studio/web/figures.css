@@ -1,0 +1,525 @@
+body[data-view='results'] #page {
+  padding: 30px clamp(20px, 3.2vw, 66px) 40px;
+}
+body[data-view='results'] #page > * {
+  max-width: 1440px;
+}
+body[data-view='results'] .title {
+  margin-bottom: 21px;
+}
+.resultsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(205px, 18vw, 268px);
+  gap: 24px;
+  align-items: start;
+}
+.resultsLayout .chart {
+  padding: 24px 26px 14px;
+  box-shadow: none;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.figureHead,
+.figureName,
+.catalogTitle,
+.sourceRow,
+.composerLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.figureHead,
+.catalogTitle,
+.composerLine {
+  justify-content: space-between;
+}
+.figureHead h2,
+.plotLabel h2 {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.figureHead .tools {
+  flex: none;
+}
+.figureName .mini {
+  flex: none;
+  color: #76839b;
+}
+.chart .hint,
+.expanded .hint {
+  font-size: 14px;
+  margin: 6px 0 15px;
+  overflow-wrap: anywhere;
+  color: #66748b;
+}
+.chart .viz {
+  min-height: clamp(365px, 48vh, 660px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.chart .viz #figure,
+.showPlot svg,
+.expanded svg,
+.thumbnail svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: 62vh;
+  margin: auto;
+}
+.chart .viz #figure text,
+.expanded svg text,
+.showPlot svg text {
+  font-variant-numeric: tabular-nums;
+}
+.chart .foot {
+  padding-top: 13px;
+  margin-top: 11px;
+  border-top: 1px solid var(--line);
+}
+.sourceRow {
+  gap: 2px;
+  color: #75819a;
+}
+.sourceRow .filelink {
+  padding-left: 6px;
+  font: inherit;
+  min-width: 0;
+  color: #536582;
+}
+.chart .foot .quiet {
+  color: #405374;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+.chart .foot button:hover {
+  color: var(--blue);
+}
+.catalog {
+  min-width: 0;
+}
+.catalogTitle {
+  padding: 0 2px 11px;
+}
+.catalogTitle h2 {
+  font-size: 16px;
+}
+.catalogTitle span {
+  color: var(--mute);
+  font-size: 14px;
+}
+.film {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - 228px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 1px 4px 4px 1px;
+}
+.film button {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: normal;
+  border: 1px solid #dee4ed;
+  border-radius: 10px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.film button:hover {
+  background: #f9faff;
+  border-color: #9aafea;
+}
+.film button.picked {
+  background: #f2f6ff;
+  border-color: #5377de;
+  color: #244cb8;
+  box-shadow: 0 0 0 0.5px #5377de;
+  font-weight: 600;
+}
+.thumbnail {
+  display: grid;
+  place-items: center;
+  height: clamp(78px, 11vh, 120px);
+  border-radius: 5px;
+  background: white;
+  pointer-events: none;
+  overflow: hidden;
+}
+.thumbnail svg {
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  min-height: 0;
+}
+.miniTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.tinyTable {
+  background:
+    repeating-linear-gradient(#e0e7f6 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(90deg, #e0e7f6 0 2px, transparent 2px 40px);
+  height: 80%;
+  width: 80%;
+  border-top: 8px solid #839bd9;
+}
+.rendering {
+  color: var(--mute);
+  justify-self: center;
+}
+dialog.expanded {
+  width: min(96vw, 1640px);
+}
+.expanded .viz svg {
+  max-height: 72vh;
+}
+.resultsLayout select,
+.plotDesk select {
+  appearance: none;
+  padding: 6px 31px 6px 12px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23526780' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+}
+dialog.plotting {
+  width: min(1180px, 96vw);
+}
+.plotting #inside {
+  padding: 0;
+}
+.plotDesk {
+  display: grid;
+  grid-template-columns: minmax(315px, 38%) minmax(0, 1fr);
+}
+.plotDesk .controls,
+.plotDesk .output {
+  min-width: 0;
+  padding: 21px 23px;
+}
+.plotDesk .controls {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.plotDesk select {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+}
+.plotDesk textarea {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.output {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #f8faff;
+}
+.plotLabel {
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.plotLabel .hint {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.plotLabel .showPlot {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: 222px;
+  overflow: auto;
+}
+.showPlot svg {
+  max-height: 46vh;
+}
+.plotDesk .tools {
+  flex-wrap: wrap;
+}
+.plotDesk .quiet {
+  font-size: 14px;
+  padding: 3px 5px;
+}
+.plotDesk .composerLine {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.plotDesk details {
+  margin: 0;
+  background: white;
+  padding: 0;
+  border: 0;
+}
+.plotDesk summary {
+  font-weight: 500;
+  color: #314361;
+  font-size: 15px;
+  padding: 0;
+  cursor: pointer;
+}
+.plotDesk textarea#drawCode {
+  font:
+    13px/1.65 Consolas,
+    monospace;
+  min-height: 146px;
+  white-space: pre;
+  overflow: auto;
+  background: #f8faff;
+  border: 1px solid #dae3ef;
+  margin: 10px 0 6px;
+  tab-size: 2;
+}
+.plotDesk .scriptRow {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.plotDesk .scriptRow details {
+  flex: 1;
+}
+.plotDesk .scriptRow .tools {
+  margin-top: 8px;
+}
+.plotDesk .subtle {
+  font-size: 13px;
+  color: #62728c;
+  overflow-wrap: anywhere;
+}
+.plotDesk .sourceData {
+  margin: 6px 0;
+  max-height: 170px;
+  overflow: auto;
+}
+.plotDesk .sourceData .table {
+  overflow: visible;
+}
+.plotDesk .sourceData th,
+.plotDesk .sourceData td {
+  font-size: 13px;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+.plotDesk .output .end {
+  margin-top: auto;
+}
+.plotDesk .note {
+  color: #865220;
+  background: #fff6dd;
+  padding: 10px 12px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.plotDesk .status {
+  margin-right: auto;
+  color: #586885;
+}
+.plotDesk .infoRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.plotDesk .manual {
+  padding: 12px;
+  background: #f7f9fc;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.plotDesk .manual .tools {
+  margin-top: 9px;
+}
+.plotting .primary:disabled {
+  background: #e4e9f3;
+  color: #66728a;
+  border-color: #e4e9f3;
+}
+.plotDesk #drawRequest {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+#drawConfirm {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#drawConfirm .tools {
+  margin-top: 10px;
+}
+#drawConfirm pre {
+  max-height: 180px;
+  overflow: auto;
+}
+@media (max-width: 1120px) {
+  .resultsLayout {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 194px;
+  }
+  .resultsLayout .chart {
+    padding: 18px;
+  }
+  .chart .viz {
+    min-height: 310px;
+  }
+  .figureHead h2 {
+    font-size: 18px;
+  }
+  .chart .foot .tools {
+    gap: 1px;
+  }
+  .thumbnail {
+    height: 80px;
+  }
+}
+@media (max-width: 985px) {
+  .resultsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film {
+    flex-direction: row;
+    max-height: none;
+  }
+  .film button {
+    width: calc(33.333% - 8px);
+    min-width: 178px;
+  }
+  .chart .viz {
+    min-height: 0;
+  }
+  .catalogTitle {
+    margin-top: 6px;
+  }
+  .plotDesk .controls,
+  .plotDesk .output {
+    padding: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .plotDesk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plotDesk .controls {
+    border-right: none;
+  }
+  .plotting .output {
+    padding: 12px;
+  }
+  .plotDesk .plotLabel {
+    padding: 12px;
+  }
+  .plotDesk .plotLabel h2 {
+    font-size: 16px;
+  }
+  body[data-view='results'] #page {
+    padding: 20px 14px;
+  }
+  .resultsLayout .chart {
+    padding: 15px;
+  }
+  .catalogTitle {
+    padding-bottom: 7px;
+  }
+  .figureHead {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .chart .hint {
+    margin: 6px 0 9px;
+    font-size: 13px;
+  }
+  .chart .foot {
+    padding-top: 8px;
+  }
+  .figureName {
+    gap: 4px;
+  }
+  .chart .foot .quiet {
+    padding: 5px 8px;
+  }
+  .resultsLayout .film button {
+    min-width: 166px;
+  }
+  .chart .foot .tools {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .figureHead .tools {
+    margin-left: auto;
+  }
+  .chart .viz #figure,
+  .showPlot svg,
+  .expanded .viz svg {
+    min-width: 540px;
+  }
+  .chart .viz,
+  .showPlot,
+  .expanded .viz {
+    scrollbar-width: thin;
+  }
+  .chart .viz:has([shape-rendering]) #figure {
+    min-width: 425px;
+  }
+  .resultsLayout select {
+    min-height: 32px;
+  }
+}
+@media (max-width: 520px) {
+  .title .tools {
+    gap: 6px;
+  }
+  .title .tools button {
+    padding: 6px 10px;
+  }
+  .chart .viz #figure,
+  .chart .viz:has([shape-rendering]) #figure,
+  .showPlot svg {
+    min-width: 0;
+  }
+  .figureHead .tools {
+    margin-left: 0;
+    flex-wrap: nowrap;
+    flex-basis: 100%;
+  }
+  .figureHead .tools:has(:only-child) {
+    flex-basis: auto;
+    justify-content: flex-end;
+  }
+  .chart .foot {
+    display: block;
+  }
+  .chart .foot .tools {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .figureHead .tools {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .plotDesk .showPlot {
+    min-height: 80px;
+  }
+  .plotDesk .status {
+    width: 100%;
+  }
+}

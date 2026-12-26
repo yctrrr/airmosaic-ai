@@ -73,6 +73,8 @@ python -m runtime.cli list-tools --format json
 
 For setup and invocation details, see [installation and core usage](harness/usage/core.md), [tool registry queries](harness/usage/tool-registry.md), [unified execution (`run-tool`)](harness/usage/run-tool.md), [MCP connection](harness/usage/mcp.md), and [configuration examples](config/examples/README.md).
 
+[Visualization workbench (testing)](apps/studio/README.md)
+
 ## Current Scope, Data, and Contributing
 
 - **Current implementation scope**: CLI and MCP tool discovery and execution of registered adapters are wired through the shared catalog and runner. General autonomous research planning, arbitrary cross-tool orchestration, automatic workflow extraction, and online approval or promotion are not yet implemented as services. Documented workflows and project manifests are carried out collaboratively by humans and agents rather than executed automatically.

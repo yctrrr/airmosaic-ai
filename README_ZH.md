@@ -73,6 +73,8 @@ python -m runtime.cli list-tools --format json
 
 详细配置与调用方式见[安装与基础用法](harness/usage/core.md)、[工具查询](harness/usage/tool-registry.md)、[统一执行（run-tool）](harness/usage/run-tool.md)、[MCP 连接](harness/usage/mcp_ZH.md)及[配置示例](config/examples/README_ZH.md)。
 
+[可视化工作模块测试](apps/studio/README_ZH.md)
+
 ## 当前边界、数据与贡献
 
 - **当前实现范围**：CLI / MCP 的工具发现与已注册适配器执行已通过公共目录和执行器打通；通用自主科研规划、任意跨工具自动编排、自动提炼工作流以及在线审批入库尚未实现为服务。文档中的工作流与项目清单由人和智能体配合执行，不会自动运行。
